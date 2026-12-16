@@ -1,0 +1,312 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user role and profile record without exposed PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "studio_manager", "artist", "client"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized administrator membership record for role-based access control.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "studio_manager"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "role", "displayName", "createdAt"]
+    },
+    "CatalogueTrack": {
+      "title": "CatalogueTrack",
+      "description": "Searchable and licensable music catalogue asset with public preview audio only.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Original Songs",
+            "Instrumentals",
+            "Beats",
+            "Jingles",
+            "Ambient Music",
+            "Relaxation Music",
+            "Spoken-Word Music",
+            "Cinematic Music",
+            "Production Works"
+          ]
+        },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "bpm": { "type": "number" },
+        "musicalKey": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "mood": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "durationSeconds": { "type": "number" },
+        "instrumentation": { "type": "string", "maxLength": 240 },
+        "credits": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "productionInfo": { "type": "string", "maxLength": 600 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "previewAudioUrl": { "type": "string", "maxLength": 500 },
+        "licensingStatus": { "type": "string", "enum": ["Available for Enquiry", "Enquiry Only", "Unavailable"] },
+        "licensingOptions": { "type": "array" },
+        "isPublished": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isSample": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "genre",
+        "bpm",
+        "musicalKey",
+        "mood",
+        "duration",
+        "durationSeconds",
+        "credits",
+        "description",
+        "licensingStatus",
+        "licensingOptions",
+        "isPublished",
+        "isFeatured",
+        "isSample",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SoundCategory": {
+      "title": "SoundCategory",
+      "description": "Sound Universe discovery category for filtered catalogue navigation.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "catalogueCategory": { "type": "string", "maxLength": 80 },
+        "genreFilter": { "type": "string", "maxLength": 80 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "order", "isActive", "updatedAt"]
+    },
+    "BookingRequest": {
+      "title": "BookingRequest",
+      "description": "Guided studio project booking submission with strict PII and internal-note isolation.",
+      "type": "object",
+      "properties": {
+        "referenceCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[A-Z0-9\\-]+$" },
+        "projectTypes": { "type": "array" },
+        "projectTitle": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "projectDescription": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "projectCategory": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "projectRequirements": { "type": "string", "maxLength": 1500 },
+        "genre": { "type": "string", "maxLength": 80 },
+        "deliverablesCount": { "type": "string", "maxLength": 60 },
+        "referenceLinks": { "type": "string", "maxLength": 1000 },
+        "estimatedBudget": { "type": "string", "maxLength": 80 },
+        "additionalInfo": { "type": "string", "maxLength": 1500 },
+        "referenceFileName": { "type": "string", "maxLength": 200 },
+        "preferredDate": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "alternativeDate": { "type": "string", "maxLength": 32 },
+        "preferredTime": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "urgency": { "type": "string", "enum": ["Flexible", "Standard (2-4 weeks)", "Priority (Under 2 weeks)", "Urgent"] },
+        "clientName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "clientEmail": { "type": "string", "minLength": 5, "maxLength": 254 },
+        "clientPhone": { "type": "string", "minLength": 5, "maxLength": 40 },
+        "companyOrArtistName": { "type": "string", "maxLength": 120 },
+        "preferredContactMethod": { "type": "string", "enum": ["Email", "Phone", "WhatsApp"] },
+        "status": { "type": "string", "enum": ["pending", "under_review", "approved", "rejected", "completed"] },
+        "agreedDate": { "type": "string", "maxLength": 64 },
+        "internalNotes": { "type": "string", "maxLength": 3000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceCode",
+        "projectTypes",
+        "projectTitle",
+        "projectDescription",
+        "projectCategory",
+        "preferredDate",
+        "preferredTime",
+        "urgency",
+        "clientName",
+        "clientEmail",
+        "clientPhone",
+        "preferredContactMethod",
+        "status",
+        "agreedDate",
+        "internalNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudioService": {
+      "title": "StudioService",
+      "description": "Professional audio production or engineering service offering.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 120, "pattern": "^[a-z0-9\\-]+$" },
+        "group": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "shortDescription": { "type": "string", "minLength": 5, "maxLength": 320 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "deliverables": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "pricingMode": { "type": "string", "enum": ["quotation", "fixed"] },
+        "priceLabel": { "type": "string", "maxLength": 80 },
+        "order": { "type": "number" },
+        "isPublished": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "slug", "group", "shortDescription", "description", "deliverables", "pricingMode", "priceLabel", "order", "isPublished", "updatedAt"]
+    },
+    "PortfolioProject": {
+      "title": "PortfolioProject",
+      "description": "Completed studio production project published exclusively by an administrator.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "clientOrArtist": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "credits": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "previewAudioUrl": { "type": "string", "maxLength": 500 },
+        "releaseYear": { "type": "string", "maxLength": 16 },
+        "isPublished": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "clientOrArtist", "category", "credits", "description", "isPublished", "createdAt", "updatedAt"]
+    },
+    "SiteContentDoc": {
+      "title": "SiteContentDoc",
+      "description": "Editable homepage, about page, and company settings document.",
+      "type": "object",
+      "properties": {
+        "docType": { "type": "string", "enum": ["homepage", "about", "settings"] },
+        "heroTitle": { "type": "string", "maxLength": 120 },
+        "heroStatement": { "type": "string", "maxLength": 180 },
+        "heroSupportText": { "type": "string", "maxLength": 500 },
+        "heroPrimaryCta": { "type": "string", "maxLength": 60 },
+        "heroSecondaryCta": { "type": "string", "maxLength": 60 },
+        "heroImageUrl": { "type": "string", "maxLength": 500 },
+        "bookingBannerHeadline": { "type": "string", "maxLength": 160 },
+        "bookingBannerCta": { "type": "string", "maxLength": 60 },
+        "soundLabImageUrl": { "type": "string", "maxLength": 500 },
+        "aboutHeadline": { "type": "string", "maxLength": 180 },
+        "aboutIntro": { "type": "string", "maxLength": 1200 },
+        "aboutPhilosophy": { "type": "string", "maxLength": 1500 },
+        "aboutMission": { "type": "string", "maxLength": 1200 },
+        "aboutApproach": { "type": "string", "maxLength": 1500 },
+        "aboutCapabilities": { "type": "string", "maxLength": 1500 },
+        "aboutValues": { "type": "string", "maxLength": 1500 },
+        "companyName": { "type": "string", "maxLength": 120 },
+        "motto": { "type": "string", "maxLength": 120 },
+        "positioning": { "type": "string", "maxLength": 240 },
+        "contactEmail": { "type": "string", "maxLength": 254 },
+        "contactPhone": { "type": "string", "maxLength": 60 },
+        "instagramUrl": { "type": "string", "maxLength": 300 },
+        "youtubeUrl": { "type": "string", "maxLength": 300 },
+        "spotifyUrl": { "type": "string", "maxLength": 300 },
+        "xUrl": { "type": "string", "maxLength": 300 },
+        "footerDescription": { "type": "string", "maxLength": 400 },
+        "copyrightText": { "type": "string", "maxLength": 180 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["docType", "updatedAt"]
+    },
+    "LicensingEnquiry": {
+      "title": "LicensingEnquiry",
+      "description": "Music licensing enquiry submitted by a visitor for admin review.",
+      "type": "object",
+      "properties": {
+        "trackId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "trackTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "licenceType": { "type": "string", "enum": ["Personal Use", "Non-Exclusive Commercial Use", "Exclusive Licensing", "Custom Licensing"] },
+        "inquirerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "inquirerEmail": { "type": "string", "minLength": 5, "maxLength": 254 },
+        "companyOrProject": { "type": "string", "maxLength": 160 },
+        "usageNotes": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["trackId", "trackTitle", "licenceType", "inquirerName", "inquirerEmail", "usageNotes", "status", "createdAt"]
+    },
+    "SoundLabDemo": {
+      "title": "SoundLabDemo",
+      "description": "Paired unprocessed vs processed audio comparison asset for Sound Lab.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 600 },
+        "rawAudioUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "processedAudioUrl": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isSample": { "type": "boolean" },
+        "isPublished": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "description", "rawAudioUrl", "processedAudioUrl", "isSample", "isPublished", "order", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User role records (no PII)."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Authorized admin members."
+    },
+    "/catalogue/{trackId}": {
+      "schema": { "$ref": "#/entities/CatalogueTrack" },
+      "description": "Published and draft music catalogue tracks."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/SoundCategory" },
+      "description": "Homepage Sound Universe categories."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/BookingRequest" },
+      "description": "Project booking requests with admin-only read/update access."
+    },
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/StudioService" },
+      "description": "Studio production and engineering services."
+    },
+    "/portfolio/{projectId}": {
+      "schema": { "$ref": "#/entities/PortfolioProject" },
+      "description": "Admin-published portfolio works."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContentDoc" },
+      "description": "Editable homepage, about, and company settings."
+    },
+    "/licensingEnquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/LicensingEnquiry" },
+      "description": "Licensing enquiries for catalogue tracks."
+    },
+    "/soundLabDemos/{demoId}": {
+      "schema": { "$ref": "#/entities/SoundLabDemo" },
+      "description": "Sound Lab A/B unprocessed vs processed audio demos."
+    }
+  }
+}

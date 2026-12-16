@@ -1,0 +1,1108 @@
+# PROJECT: KULZBEAT ENTERTAINMENT HUB
+## MASTER PRODUCT DESIGN, DEVELOPMENT AND IMPLEMENTATION SPECIFICATION
+
+Act as a senior product designer, creative director, full-stack software architect, UX engineer and experienced music technology developer.
+
+Your assignment is to design and build a premium, production-oriented, full-stack web application for **KULZBEAT ENTERTAINMENT HUB**.
+
+Do not create an ordinary recording studio website, a generic business landing page or a static portfolio.
+
+Build a sophisticated, interactive, application-like digital music platform that combines:
+
+- The music discovery and navigation experience of Spotify.
+- The visual refinement, simplicity and attention to detail of Apple.
+- The creative identity of an independent music production company.
+- The technical functionality of a professional audio production business.
+- An expandable foundation for a future record label and music marketplace.
+
+The finished product must feel like a premium digital music application while functioning as a professional entertainment business platform.
+
+---
+
+# 1. BRAND IDENTITY AND POSITIONING
+
+Brand name: KULZBEAT ENTERTAINMENT HUB
+
+Brand motto: SYNERGY AND CREATION.
+
+Primary brand statement:
+
+"WE DON'T JUST RECORD SONGS. WE BUILD SOUND."
+
+Supporting brand description:
+
+"Kulzbeat helps artists, brands, storytellers and creators transform ideas into professionally produced sound."
+
+Business positioning:
+
+MUSIC PRODUCTION • RECORDING • AUDIO ENGINEERING • CREATIVE DEVELOPMENT • ARTIST DEVELOPMENT
+
+The website must immediately communicate that Kulzbeat can take an idea from its initial creative concept through recording, production, engineering and delivery of a professionally finished audio product.
+
+The brand must feel:
+- Professional.
+- Innovative.
+- Creative.
+- Technically competent.
+- Premium.
+- Modern.
+- International.
+- Trustworthy.
+
+Avoid an amateur studio appearance, generic corporate templates, excessive gradients, childish graphics and unnecessary visual clutter.
+
+# 2. DESIGN SYSTEM AND VISUAL IDENTITY
+
+Create a distinctive visual design system.
+
+## Primary colours
+
+- Deep black: #101010
+- Secondary black: #181818
+- Signature yellow: #FACC15
+- Off-white: #F5F5F2
+- Pure white: #FFFFFF
+- Neutral grey: #777777
+- Dark card background: #202020
+
+Use yellow strategically for:
+- Primary action buttons.
+- Active navigation.
+- Play controls.
+- Selected filters.
+- Important highlights.
+- Interactive states.
+- Brand accents.
+
+Do not make every section yellow.
+
+## Dark mode
+
+The default experience should be dark mode.
+
+Use deep black backgrounds, elegant white typography, charcoal cards, yellow highlights and carefully balanced contrast.
+
+## Light mode
+
+Create a fully designed light theme, not an inverted dark theme.
+
+Use warm off-white backgrounds, white cards, charcoal typography, dark text and the signature yellow accent.
+
+The light theme must receive the same design attention as dark mode.
+
+Include a working theme switcher in the global navigation.
+
+Remember the visitor's selected theme using persistent browser preferences.
+
+Respect the operating system's preferred theme on the first visit.
+
+## Typography
+
+Use a modern, premium sans-serif typeface such as Inter, Manrope or a similarly suitable font.
+
+Use:
+- Strong, confident headings.
+- Clear readable body text.
+- Consistent font hierarchy.
+- Carefully controlled spacing.
+- Excellent mobile typography.
+
+## UI styling
+
+Use:
+- Refined rounded cards.
+- Subtle borders.
+- Controlled shadows.
+- Beautiful album artwork.
+- Smooth hover and focus states.
+- Elegant iconography.
+- Consistent spacing.
+- Restrained animation.
+
+The design should be sophisticated and intentional rather than overloaded.
+
+# 3. PRODUCT EXPERIENCE AND NAVIGATION
+
+Build an application-like interface.
+
+The website must be fully responsive and equally polished on desktop, tablet and mobile.
+
+## Desktop layout
+
+Use a persistent left sidebar with:
+
+DISCOVER
+- Home
+- Explore
+- Catalogue
+
+STUDIO
+- Our Services
+- Sound Lab
+- Portfolio
+- Book Kulzbeat
+
+COMPANY
+- About
+- Contact
+
+Place the Kulzbeat brand identity at the top.
+
+Include:
+- Search.
+- Theme switcher.
+- Appropriate account or admin access.
+- Persistent mini audio player.
+
+The sidebar should be compact, elegant and easy to navigate.
+
+## Mobile layout
+
+Use a native-app-inspired mobile experience.
+
+Implement a fixed bottom navigation bar containing:
+- Home
+- Explore
+- Catalogue
+- Booking
+
+Include:
+- Large artwork cards.
+- Swipeable content carousels.
+- Responsive layouts.
+- Touch-friendly controls.
+- Persistent mini-player above the bottom navigation.
+- Full-screen music player.
+- Smooth transitions.
+- Slide-up filter panels.
+
+Do not simply shrink the desktop layout. Design mobile interactions deliberately.
+
+## Navigation behaviour
+
+Every navigation element must work.
+
+Use appropriate routing and preserve the current application state when navigating.
+
+Implement loading states, empty states, error states and useful feedback.
+
+Do not create buttons that look functional but do nothing.
+
+# 4. HOMEPAGE DESIGN
+
+The homepage must combine a strong studio introduction with immediate access to music discovery.
+
+The initial visitor experience should follow this sequence:
+
+## Section A: Brand hero
+
+Display:
+
+"KULZBEAT ENTERTAINMENT HUB"
+
+"WE DON'T JUST RECORD SONGS. WE BUILD SOUND."
+
+Supporting text:
+
+"From musical ideas to professionally finished sound. We help artists, brands, storytellers and creators bring their sound to life."
+
+Primary CTA:
+BOOK KULZBEAT
+
+Secondary CTA:
+EXPLORE OUR SOUNDS
+
+Use a cinematic professional recording studio visual, mixing console, recording equipment or creative production environment.
+
+The hero should have strong visual impact without making the interface unnecessarily heavy.
+
+## Section B: Featured productions
+
+Create an attractive music discovery area.
+
+Display selected productions with:
+- Artwork.
+- Track title.
+- Artist or production credit.
+- Category.
+- Play button.
+- Duration where available.
+
+Include a VIEW ALL action.
+
+## Section C: Explore our sound universe
+
+Create attractive category cards for:
+
+- Afrobeat.
+- Gospel.
+- Instrumentals.
+- Spoken Word.
+- Ambient and Relaxation.
+- Cinematic Music.
+- Jingles.
+- Live Instrument Productions.
+
+Each category should lead to a filtered catalogue view.
+
+## Section D: Recently added
+
+Show recently published catalogue entries.
+
+Retrieve actual records from the database.
+
+Do not invent real releases or pretend demonstration records are actual Kulzbeat productions.
+
+## Section E: Kulzbeat Sound Lab
+
+Introduce the production and engineering capabilities.
+
+Show professional imagery and links to the relevant services.
+
+## Section F: Our services
+
+Show the available professional services in attractive cards.
+
+## Section G: Portfolio
+
+Show completed projects, production credits and selected work.
+
+Only publish genuine project information supplied by the administrator.
+
+## Section H: Booking CTA
+
+Headline:
+
+"YOUR IDEA DESERVES A PROFESSIONAL SOUND."
+
+Button:
+
+START YOUR PROJECT
+
+## Section I: Footer
+
+Include:
+- Company name.
+- Brand motto.
+- Contact information.
+- Social media links.
+- Services.
+- Catalogue.
+- Privacy policy.
+- Terms of use.
+- Copyright information.
+
+# 5. GLOBAL AUDIO PLAYER
+
+This is one of the most important components.
+
+Build a functional, persistent audio player.
+
+The player must:
+- Play and pause audio.
+- Display current track artwork.
+- Display title and production credit.
+- Show playback progress.
+- Allow seeking.
+- Display track duration.
+- Support volume control.
+- Support previous and next tracks where appropriate.
+- Support repeat and shuffle where appropriate.
+- Continue playing during internal page navigation.
+- Maintain the active track and playback state across route changes.
+
+Create two player experiences.
+
+A. Mini-player:
+A compact persistent player fixed near the bottom of the screen.
+
+B. Full-screen player:
+A beautiful expanded player with:
+- Large album artwork.
+- Track title.
+- Production details.
+- Progress bar.
+- Playback controls.
+- Volume.
+- Track information.
+
+Use a shared audio player state or context across the entire application.
+
+Ensure that multiple audio elements cannot accidentally play simultaneously.
+
+Support appropriate mobile browser audio restrictions.
+
+Do not autoplay sound without user interaction.
+
+Do not load every catalogue audio file at once.
+
+Load audio efficiently when requested.
+
+Use real audio files from the catalogue. If none are supplied, build the player infrastructure and clearly labelled sample content with replaceable audio sources.
+
+# 6. KULZBEAT CATALOGUE
+
+Create a dedicated music catalogue and discovery system.
+
+This is not just a portfolio gallery.
+
+It must eventually support a searchable, structured and licensable collection of original music assets.
+
+## Catalogue categories
+
+- Original Songs.
+- Instrumentals.
+- Beats.
+- Jingles.
+- Ambient Music.
+- Relaxation Music.
+- Spoken-Word Music.
+- Cinematic Music.
+- Production Works.
+
+## Catalogue card design
+
+Every item should display:
+- Artwork.
+- Title.
+- Category.
+- Production credit.
+- Play button.
+- Relevant metadata.
+
+## Search
+
+Implement a working search system.
+
+Visitors should be able to search by:
+- Track title.
+- Genre.
+- Category.
+- Mood.
+- Artist or production credit.
+
+## Filters
+
+Provide filters for:
+- Genre.
+- BPM.
+- Musical key.
+- Mood.
+- Instrumentation.
+- Audio category.
+- Duration.
+- Licensing availability.
+
+Allow visitors to clear filters and sort results.
+
+## Individual catalogue detail page
+
+Every item should have a dedicated detail view or page.
+
+Include:
+- Large artwork.
+- Track title.
+- Description.
+- Audio preview.
+- Genre.
+- BPM.
+- Key.
+- Mood.
+- Duration.
+- Instrumentation.
+- Credits.
+- Production information.
+- Licensing status.
+
+## Licensing foundation
+
+Prepare the database and interface for future licensing.
+
+Support licensing categories such as:
+- Personal use.
+- Non-exclusive commercial use.
+- Exclusive licensing.
+- Custom licensing.
+
+These are proposed licensing categories, not automatic legal permissions.
+
+The administrator must control which licences are available for each item.
+
+Initially, allow users to submit licensing enquiries.
+
+Do not implement automatic licence purchases or payments until the required agreements, pricing, payment provider and legal terms are configured.
+
+Never expose original master files or private production files through public catalogue URLs.
+
+Public users should only access authorised preview files.
+
+# 7. KULZBEAT SOUND LAB
+
+Build a dedicated section explaining the production process and technical capabilities.
+
+Present the following:
+
+## Music Production
+Original composition, arrangement, instrumentation and complete music production.
+
+## Recording
+Professional vocal and instrumental recording.
+
+## Mixing and Mastering
+Professional balance, tonal control, depth, clarity and final audio refinement.
+
+## Live Instrument Tracking
+Recording of live guitar, bass, drums, keyboards and other instruments.
+
+## Creative Development
+Songwriting consultation, arrangement, musical direction and creative guidance.
+
+## Audio Production
+Jingles, audiobooks, spoken-word production and branded audio.
+
+Include:
+- Professional imagery.
+- Short descriptions.
+- Service detail pages.
+- Clear booking actions.
+
+Create an optional A/B audio comparison component.
+
+Visitors should be able to compare an unprocessed recording with its processed version.
+
+Only enable this feature when genuine paired audio files are supplied.
+
+# 8. SERVICES
+
+Create a dedicated services page.
+
+Services must include:
+
+1. Music Production.
+2. Instrumental Production.
+3. Afrobeat Production.
+4. Gospel Production.
+5. Vocal Recording.
+6. Mixing.
+7. Mastering.
+8. Live Instrument Recording.
+9. Bass Tracking.
+10. Jingles.
+11. Audiobook Recording.
+12. Spoken-Word Production.
+13. Full Album Production.
+14. Songwriting Consultation.
+15. Production Consultation.
+16. Studio Session Guidance.
+
+Every service should have:
+- A clear description.
+- Relevant visual material.
+- What the client receives.
+- A booking action.
+
+Do not invent prices. Allow the administrator to add prices or set services to quotation-based pricing.
+
+# 9. PROJECT BOOKING SYSTEM
+
+Build a functional project booking system.
+
+Primary CTA:
+
+BOOK KULZBEAT
+
+The booking process should feel like a guided application rather than a generic contact form.
+
+## Step 1: Select project type
+
+Allow selection of:
+
+- Music Production.
+- Recording.
+- Mixing and Mastering.
+- Live Instrument.
+- Songwriting.
+- Consultation.
+- Jingle.
+- Audiobook.
+- Full Album.
+- Other.
+
+Allow a client to select more than one service if necessary.
+
+## Step 2: Project details
+
+Collect:
+- Project title.
+- Project description.
+- Project category.
+- Project requirements.
+- Genre.
+- Number of songs or expected deliverables where relevant.
+- Reference links.
+- Estimated budget, optional.
+- Additional information.
+
+Allow attachment of relevant reference files where properly configured.
+
+Validate file size and allowed file types.
+
+## Step 3: Preferred schedule
+
+Collect:
+- Preferred date.
+- Alternative date, optional.
+- Preferred session or contact time.
+- Project urgency.
+
+Do not automatically confirm studio availability.
+
+A booking submission is a request until an administrator reviews and approves it.
+
+## Step 4: Client information
+
+Collect:
+- Full name.
+- Email.
+- Phone number.
+- Company or artist name, optional.
+- Preferred communication method.
+
+## Step 5: Submission
+
+On successful submission:
+- Save the request in the database.
+- Generate a unique project reference.
+- Display a confirmation page.
+- Show the submitted project summary.
+- Record submission date and time.
+- Provide appropriate confirmation feedback.
+
+Prepare confirmation emails for the client and administrator.
+
+Only send emails after an email service has been properly configured.
+
+Include spam protection, validation and secure handling of submitted information.
+
+# 10. ABOUT KULZBEAT
+
+Create an About page that communicates the company's philosophy.
+
+Headline:
+
+"WE DON'T JUST RECORD SONGS. WE BUILD SOUND."
+
+Describe Kulzbeat as a creative production and audio engineering company helping artists, brands, storytellers and creators transform ideas into professional sound.
+
+Include:
+- Brand philosophy.
+- Mission.
+- Creative approach.
+- Technical capabilities.
+- Professional values.
+- Production philosophy.
+
+Do not invent company history, staff names, awards, studio addresses or client endorsements.
+
+Use editable content managed through the admin dashboard.
+
+# 11. PRIVATE ADMIN DASHBOARD
+
+This is a mandatory feature.
+
+Create a secure, private administrative dashboard.
+
+The administrator must be able to manage the public website without editing source code.
+
+Use role-based authentication and authorization.
+
+Do not rely on a hidden admin URL as a security mechanism.
+
+## Admin dashboard sections
+
+### A. Overview
+
+Display:
+- Total published catalogue entries.
+- Draft catalogue entries.
+- Total booking requests.
+- Pending booking requests.
+- Approved projects.
+- Recent submissions.
+- Recently published productions.
+
+Use real database values.
+
+### B. Catalogue management
+
+Allow the administrator to:
+- Add a new catalogue entry.
+- Edit existing entries.
+- Delete entries with confirmation.
+- Upload artwork.
+- Upload audio previews.
+- Enter track title.
+- Enter description.
+- Select category.
+- Enter genre.
+- Enter BPM.
+- Enter musical key.
+- Select mood.
+- Enter duration.
+- Add production credits.
+- Set licensing availability.
+- Save as draft.
+- Publish.
+- Unpublish.
+
+The catalogue must update automatically when an administrator publishes an item.
+
+### C. Booking management
+
+Display incoming requests.
+
+Allow the administrator to:
+- View complete project information.
+- Review client details.
+- Change booking status.
+- Mark as pending.
+- Mark as under review.
+- Approve.
+- Reject.
+- Mark as completed.
+- Add internal notes.
+- Record agreed dates.
+- Search and filter requests.
+
+Do not expose internal notes to clients or public visitors.
+
+### D. Services management
+
+Allow the administrator to:
+- Add services.
+- Edit service descriptions.
+- Upload service images.
+- Change service order.
+- Set pricing or quotation-based pricing.
+- Publish and unpublish services.
+
+### E. Portfolio management
+
+Allow the administrator to:
+- Add completed projects.
+- Upload artwork.
+- Add descriptions.
+- Enter production credits.
+- Add approved audio previews.
+- Publish or unpublish projects.
+
+### F. Homepage management
+
+Allow the administrator to:
+- Change the hero headline.
+- Edit introductory text.
+- Change featured productions.
+- Select homepage categories.
+- Update CTA text.
+- Manage homepage sections.
+- Upload and replace approved imagery.
+
+### G. Company settings
+
+Allow management of:
+- Brand information.
+- Contact email.
+- Phone number.
+- Social media URLs.
+- Company description.
+- Footer information.
+
+### H. User and access management
+
+Support future user roles:
+- Super Administrator.
+- Administrator.
+- Studio Manager.
+- Artist.
+- Client.
+
+Initially implement a secure administrator role and prepare the architecture for future roles.
+
+Only authorised administrators may access administrative functions.
+
+Create the first administrator through a secure setup process or an explicit server-side allowlist.
+
+Never hardcode a publicly accessible administrator password.
+
+# 12. DATABASE AND APPLICATION ARCHITECTURE
+
+Use a modular architecture.
+
+Recommended technology stack:
+
+Frontend:
+- React.
+- TypeScript.
+- Modern component-based architecture.
+- Responsive CSS or Tailwind CSS.
+- React Router or an appropriate routing solution.
+
+Backend:
+- Node.js server-side runtime supported by Google AI Studio.
+- Secure server-side operations.
+- Structured API endpoints.
+
+Database and authentication:
+- Firebase Authentication.
+- Cloud Firestore.
+
+File storage:
+- Firebase Cloud Storage or an appropriately configured secure object storage solution.
+
+Hosting:
+- Google Cloud Run or an appropriate supported deployment target.
+
+Use Google AI Studio's native Firebase integration where available and request permission before provisioning services.
+
+Do not assume that storage, email, payment or other third-party integrations have been configured merely because Firestore and Authentication are enabled.
+
+## Suggested Firestore collections
+
+1. users
+2. catalogue
+3. categories
+4. bookings
+5. services
+6. portfolio
+7. homepageContent
+8. siteSettings
+9. licensingEnquiries
+10. notifications
+
+Prepare future collections or compatible schemas for:
+- artists
+- clients
+- projects
+- licences
+- payments
+- releases
+- royaltyRecords
+
+Use consistent document IDs, timestamps and ownership fields.
+
+Keep relationships between catalogue entries, artists, projects and bookings clear.
+
+Use reusable data models and avoid duplicating information unnecessarily.
+
+Implement pagination for large catalogue and booking collections.
+
+Create the necessary Firestore indexes.
+
+# 13. SECURITY AND DATA PROTECTION
+
+Security is mandatory.
+
+Implement:
+
+- Secure authentication.
+- Role-based access control.
+- Firestore security rules.
+- Storage security rules.
+- Server-side validation.
+- Input sanitisation.
+- Upload validation.
+- Access restrictions for administrative endpoints.
+- Protection against unauthorised database writes.
+- Appropriate error handling.
+- Secure environment variables.
+
+Never place private API keys, administrator secrets or payment credentials in frontend code.
+
+Never trust a role supplied by the browser.
+
+Enforce administrator permissions on the server or through verified Firebase authentication claims and database rules.
+
+Ensure that:
+- Public users can only read published catalogue entries.
+- Public users cannot edit catalogue entries.
+- Public users cannot access private bookings.
+- Clients cannot access other clients' project information.
+- Only authorised administrators can change publication status.
+- Internal administrative notes remain private.
+
+Do not expose master audio files, private uploads or confidential client materials publicly.
+
+# 14. FUTURE EXPANSION
+
+The application must not be designed in a way that prevents future expansion.
+
+Prepare a modular foundation for:
+
+## Artist Management
+- Artist profiles.
+- Artist portfolios.
+- Artist projects.
+- Release records.
+- Artist administration.
+
+## Client Portal
+- Client registration.
+- Project history.
+- Project progress.
+- File delivery.
+- Communication.
+- Project approvals.
+
+## Artist Portal
+- Artist accounts.
+- Release information.
+- Project records.
+- Approved file access.
+
+## Beat Marketplace
+- Searchable beats.
+- Audio previews.
+- Licensing packages.
+- Licence agreements.
+- Purchase history.
+
+## Music Licensing
+- Licence records.
+- Licence types.
+- Usage permissions.
+- Payment references.
+- Licence documentation.
+
+## Digital Distribution
+- Release metadata.
+- Artwork.
+- UPC and ISRC fields.
+- Distribution status.
+- Store delivery records.
+
+Do not claim to distribute music directly to streaming services unless the necessary distributor integrations or operational processes exist.
+
+## Project Management
+- Project milestones.
+- Assignments.
+- Deadlines.
+- Deliverables.
+- Approval status.
+
+## Label Management
+- Artist records.
+- Release administration.
+- Production records.
+- Contract documentation.
+- Financial records.
+
+These features should be architecturally anticipated but not falsely presented as completed functionality.
+
+# 15. SEARCH ENGINE OPTIMISATION AND BRAND DISCOVERY
+
+Implement:
+
+- Search-friendly page titles.
+- Meta descriptions.
+- Clean URLs.
+- Open Graph metadata.
+- Social sharing images.
+- Sitemap.
+- Robots.txt.
+- Structured data where appropriate.
+- Accessible image descriptions.
+
+The website should communicate its music production, recording and audio engineering services to search engines.
+
+Use relevant search terms naturally without keyword stuffing.
+
+# 16. PERFORMANCE AND ACCESSIBILITY
+
+The platform must load efficiently.
+
+Implement:
+- Responsive image optimisation.
+- Lazy loading.
+- Audio loading on demand.
+- Code splitting where appropriate.
+- Efficient database queries.
+- Pagination.
+- Loading skeletons.
+- Error boundaries.
+- Accessible colour contrast.
+- Keyboard navigation.
+- Semantic HTML.
+- Proper form labels.
+- Screen-reader-friendly controls.
+
+Avoid unnecessary libraries and oversized animations.
+
+Aim for excellent Core Web Vitals.
+
+Test on:
+- Desktop browsers.
+- Android phones.
+- iPhones.
+- Tablet screens.
+- Narrow mobile screens.
+
+# 17. INSTALLABLE WEB APP FOUNDATION
+
+Prepare the application to support Progressive Web App functionality.
+
+Where supported, implement:
+- Web app manifest.
+- Application icons.
+- Appropriate theme colours.
+- Installability.
+- Sensible offline fallback.
+- Service worker caching for suitable static assets.
+
+Do not cache private client information or confidential files in public offline storage.
+
+The experience should feel like an application when installed on a mobile device.
+
+# 18. CONTENT AND DEMONSTRATION DATA
+
+Do not invent Kulzbeat's actual productions, client list, testimonials, awards or business credentials.
+
+If demonstration content is required:
+- Label it clearly as sample content.
+- Make it replaceable through the admin dashboard.
+- Never present fictional productions as genuine company releases.
+- Never use copyrighted commercial music as placeholder audio.
+
+Use professionally styled placeholder artwork when actual assets are unavailable.
+
+Keep all brand content editable.
+
+# 19. DEVELOPMENT METHODOLOGY
+
+Build the application in structured stages.
+
+Do not try to create everything as a single unverified visual mockup.
+
+Stage 1:
+- Establish design system.
+- Create application shell.
+- Implement responsive navigation.
+- Build homepage.
+- Implement dark and light modes.
+
+Stage 2:
+- Build catalogue.
+- Create database models.
+- Integrate audio previews.
+- Implement search and filters.
+- Implement global audio player.
+
+Stage 3:
+- Build service pages.
+- Implement booking workflow.
+- Connect forms to Firestore.
+- Implement submission confirmation.
+
+Stage 4:
+- Build secure authentication.
+- Build private admin dashboard.
+- Implement catalogue management.
+- Implement booking management.
+- Implement service, portfolio and homepage management.
+
+Stage 5:
+- Implement security rules.
+- Test all user journeys.
+- Test mobile and desktop.
+- Fix errors.
+- Improve performance.
+- Prepare deployment.
+
+Maintain a consistent design language across all stages.
+
+Do not remove working features when adding new ones.
+
+Do not replace functional database operations with hardcoded arrays.
+
+Use reusable components and maintain clean project organisation.
+
+# 20. ACCEPTANCE TESTS
+
+Before declaring the application complete, verify the following:
+
+1. The homepage renders correctly on desktop and mobile.
+2. Dark mode works.
+3. Light mode works.
+4. Theme selection persists.
+5. All navigation links work.
+6. Catalogue entries load from the database.
+7. Catalogue search works.
+8. Catalogue filters work.
+9. Audio preview playback works.
+10. The player continues during internal navigation.
+11. The full-screen player works.
+12. Booking validation works.
+13. Booking submissions persist in Firestore.
+14. Unique booking references are generated.
+15. Administrator authentication works.
+16. Unauthorised visitors cannot access the admin dashboard.
+17. Administrators can create catalogue entries.
+18. Administrators can upload artwork and audio.
+19. Administrators can publish and unpublish entries.
+20. Public catalogue views update after publication.
+21. Administrators can review and update bookings.
+22. Homepage content can be edited through the dashboard.
+23. Services can be managed through the dashboard.
+24. Portfolio entries can be managed.
+25. Database and storage security rules prevent unauthorised access.
+26. No critical browser or server errors remain.
+27. Mobile layouts do not overflow horizontally.
+28. Empty, loading and error states are handled properly.
+
+Provide a clear report of completed tests and any features that still require configuration.
+
+# 21. FINAL CREATIVE DIRECTION
+
+The finished application must feel like a sophisticated digital music ecosystem.
+
+When visitors open the website, they should immediately experience the identity of Kulzbeat.
+
+They should be able to:
+- Discover the brand.
+- Explore music.
+- Listen to productions.
+- Learn about the services.
+- Understand the company's technical capabilities.
+- Book a project.
+
+Administrators should be able to:
+- Manage the catalogue.
+- Upload new music.
+- Manage bookings.
+- Update the homepage.
+- Manage services.
+- Manage portfolio entries.
+- Control what appears publicly.
+
+The interface must be visually memorable, professionally engineered and expandable.
+
+Do not sacrifice functionality for appearance.
+
+Do not sacrifice appearance for functionality.
+
+Build both together.
+
+**THE FINAL BRAND MESSAGE:**
+
+KULZBEAT ENTERTAINMENT HUB
+
+WE DON'T JUST RECORD SONGS. WE BUILD SOUND.
+
+SYNERGY AND CREATION.
+
+Now begin by analysing this specification, establishing the project architecture and creating the first functional implementation.
+
+Before provisioning external services, explain what needs to be enabled and request the necessary approval.
+
+Do not stop after producing a design concept. Build the application, run it, inspect the preview, identify errors and correct them.
+
+If a requirement cannot be completed in the current environment, explain the limitation precisely and implement the best secure foundation possible without pretending that the feature is operational.
