@@ -3,14 +3,43 @@
 
 @layer base {
   :root {
-    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --kb-blue: #0078D4;
+    --kb-blue-secondary: #0F6CBD;
+    --kb-blue-sky: #50B0F0;
+    --kb-bg: #F3F6FA;
+    --kb-surface: #FFFFFF;
+    --kb-surface-secondary: #F8FAFC;
+    --kb-slate: #64748B;
+    --kb-text: #1A1A1A;
+    --kb-border: rgba(15, 23, 42, 0.08);
+    --kb-acrylic: rgba(255, 255, 255, 0.78);
+    --kb-mica: rgba(243, 246, 250, 0.84);
+    --kb-shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.04), 0 1px 2px rgba(15, 23, 42, 0.03);
+    --kb-shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(0, 120, 212, 0.05);
+  }
+
+  .dark {
+    --kb-bg: #1C1C1C;
+    --kb-surface: #252525;
+    --kb-surface-secondary: #2D2D2D;
+    --kb-slate: #94A3B8;
+    --kb-text: #F5F5F5;
+    --kb-border: rgba(255, 255, 255, 0.09);
+    --kb-acrylic: rgba(37, 37, 37, 0.82);
+    --kb-mica: rgba(28, 28, 28, 0.86);
+    --kb-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+    --kb-shadow-md: 0 10px 28px rgba(0, 0, 0, 0.4), 0 2px 8px rgba(0, 120, 212, 0.12);
   }
 
   html {
     font-family: var(--font-sans);
     scroll-behavior: smooth;
+    background-color: var(--kb-bg);
+    color: var(--kb-text);
   }
 
   h1, h2, h3, h4, .font-display {
@@ -21,10 +50,14 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Accessible focus ring */
+  /* Accessible Fluent focus ring */
   *:focus-visible {
-    outline: 2px solid #FACC15;
+    outline: 2px solid #0078D4;
     outline-offset: 2px;
+  }
+
+  .dark *:focus-visible {
+    outline-color: #50B0F0;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -37,7 +70,57 @@
   }
 }
 
-/* Custom sleek range slider for audio player */
+/* Windows 11 Fluent Design reusable surface primitives */
+.fluent-card {
+  background-color: var(--kb-surface);
+  border: 1px solid var(--kb-border);
+  box-shadow: var(--kb-shadow-sm);
+  transition: transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fluent-card-hover:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--kb-shadow-md);
+  border-color: rgba(0, 120, 212, 0.35);
+}
+
+.dark .fluent-card-hover:hover {
+  border-color: rgba(80, 176, 240, 0.42);
+}
+
+.fluent-acrylic {
+  background-color: var(--kb-acrylic);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+}
+
+.fluent-mica {
+  background-color: var(--kb-mica);
+  backdrop-filter: blur(24px) saturate(140%);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+}
+
+.fluent-btn-primary {
+  background: linear-gradient(180deg, #0078D4 0%, #0F6CBD 100%);
+  color: #FFFFFF;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 1px 3px rgba(0, 120, 212, 0.25);
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    filter 140ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 140ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fluent-btn-primary:hover {
+  filter: brightness(1.06);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 120, 212, 0.3);
+}
+
+.fluent-btn-primary:active {
+  transform: scale(0.985);
+}
+
+/* Custom sleek Fluent range slider for audio player */
 input[type='range'].kulz-range {
   -webkit-appearance: none;
   appearance: none;
@@ -53,13 +136,19 @@ input[type='range'].kulz-range::-webkit-slider-runnable-track {
 input[type='range'].kulz-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   border-radius: 9999px;
-  background: #FACC15;
-  margin-top: -4px;
-  border: 2px solid #101010;
-  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: #0078D4;
+  margin-top: -4.5px;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.dark input[type='range'].kulz-range::-webkit-slider-thumb {
+  background: #50B0F0;
+  border-color: #1C1C1C;
 }
 
 input[type='range'].kulz-range:hover::-webkit-slider-thumb {

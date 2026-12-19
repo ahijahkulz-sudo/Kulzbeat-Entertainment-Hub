@@ -31,13 +31,15 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen flex items-center justify-center bg-[#F5F5F2] dark:bg-[#101010] text-[#101010] dark:text-white p-6">
-          <div className="max-w-md w-full rounded-2xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 p-8 text-center">
-            <div className="mx-auto w-12 h-12 rounded-xl bg-[#FACC15]/15 text-[#FACC15] flex items-center justify-center mb-4">
-              <AlertTriangle className="w-6 h-6 text-[#CA8A04] dark:text-[#FACC15]" />
+        <div className="min-h-screen flex items-center justify-center bg-[#F3F6FA] dark:bg-[#1C1C1C] text-[#1A1A1A] dark:text-[#F5F5F5] p-6">
+          <div className="max-w-md w-full rounded-2xl fluent-card p-8 text-center">
+            <div className="mx-auto w-12 h-12 rounded-xl bg-[#0078D4]/12 dark:bg-[#50B0F0]/15 flex items-center justify-center mb-4">
+              <AlertTriangle className="w-6 h-6 text-[#0078D4] dark:text-[#50B0F0]" />
             </div>
-            <h1 className="text-xl font-bold tracking-tight mb-2">Something interrupted this view</h1>
-            <p className="text-sm text-[#4A4A48] dark:text-neutral-400 mb-6 break-words">
+            <h1 className="font-display text-xl font-bold tracking-tight mb-2">
+              Something interrupted this view
+            </h1>
+            <p className="text-sm text-[#475569] dark:text-slate-300 mb-6 break-words">
               {this.state.message}
             </p>
             <button
@@ -46,7 +48,7 @@ export class ErrorBoundary extends React.Component<
                 this.setState({ hasError: false, message: '' });
                 window.location.href = '/';
               }}
-              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-[#FACC15] text-[#101010] font-semibold text-sm hover:bg-[#EAB308] transition-colors whitespace-nowrap"
+              className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg fluent-btn-primary font-semibold text-sm whitespace-nowrap"
             >
               <RotateCcw className="w-4 h-4" />
               Return Home

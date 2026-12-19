@@ -69,7 +69,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
       <button
         type="button"
         onClick={() => void install()}
-        className={`inline-flex items-center justify-center gap-2 rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 hover:bg-[#FACC15] hover:text-[#101010] hover:border-[#FACC15] transition-colors text-xs font-medium whitespace-nowrap shrink-0 ${
+        className={`inline-flex items-center justify-center gap-2 rounded-lg border border-slate-900/10 dark:border-white/10 bg-white dark:bg-[#252525] hover:bg-[#0078D4] hover:text-white hover:border-[#0078D4] transition-colors text-xs font-medium whitespace-nowrap shrink-0 ${
           compact ? 'px-3 py-2 min-h-[40px]' : 'w-full px-3 py-2 min-h-[40px]'
         }`}
       >
@@ -85,7 +85,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         <button
           type="button"
           onClick={() => setShowIOSGuide(true)}
-          className={`inline-flex items-center justify-center gap-2 rounded-lg border border-black/10 dark:border-white/10 bg-black/5 dark:bg-white/5 hover:border-[#FACC15] transition-colors text-xs font-medium whitespace-nowrap shrink-0 ${
+          className={`inline-flex items-center justify-center gap-2 rounded-lg border border-slate-900/10 dark:border-white/10 bg-white dark:bg-[#252525] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition-colors text-xs font-medium whitespace-nowrap shrink-0 ${
             compact ? 'px-3 py-2 min-h-[40px]' : 'w-full px-3 py-2 min-h-[40px]'
           }`}
         >
@@ -94,20 +94,20 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
         </button>
 
         {showIOSGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-            <div className="w-full max-w-sm rounded-2xl bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 p-6">
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+            <div className="w-full max-w-sm rounded-2xl fluent-card p-6">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-base font-bold">Install Kulzbeat on iOS</h3>
                 <button
                   type="button"
                   onClick={() => setShowIOSGuide(false)}
                   aria-label="Close install instructions"
-                  className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
+                  className="p-2 rounded-lg hover:bg-slate-900/5 dark:hover:bg-white/10"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <p className="text-sm text-[#4A4A48] dark:text-neutral-300 leading-relaxed">
+              <p className="text-sm text-[#475569] dark:text-slate-300 leading-relaxed">
                 1. Tap the <strong>Share</strong> button in your Safari toolbar.
                 <br />
                 2. Scroll down and select <strong>Add to Home Screen</strong>.
@@ -115,7 +115,7 @@ export const PWAInstallButton: React.FC<{ compact?: boolean }> = ({ compact = fa
               <button
                 type="button"
                 onClick={() => setShowIOSGuide(false)}
-                className="mt-5 w-full py-2.5 rounded-lg bg-[#FACC15] text-[#101010] font-semibold text-sm"
+                className="mt-5 w-full py-2.5 rounded-lg fluent-btn-primary font-semibold text-sm"
               >
                 Got it
               </button>
@@ -150,9 +150,9 @@ export const OfflineIndicator: React.FC = () => {
   return (
     <div
       role="status"
-      className="fixed top-16 right-4 z-50 flex items-center gap-2 rounded-lg bg-[#181818] text-white border border-[#FACC15]/50 px-3 py-2 text-xs font-medium shadow-lg"
+      className="fixed top-16 right-4 z-50 flex items-center gap-2 rounded-lg bg-[#252525] text-[#F5F5F5] border border-[#50B0F0]/50 px-3 py-2 text-xs font-medium shadow-lg"
     >
-      <WifiOff className="w-3.5 h-3.5 text-[#FACC15]" />
+      <WifiOff className="w-3.5 h-3.5 text-[#50B0F0]" />
       <span>Offline Mode — Cached public assets active</span>
     </div>
   );

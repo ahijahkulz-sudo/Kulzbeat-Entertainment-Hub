@@ -1,3 +1,5 @@
+import type { MarketplaceCurrency } from '../types/kulzbeat';
+
 // Exact volumetric limits & patterns synchronized with firebase-blueprint.json and firestore.rules
 
 export const FIELD_LIMITS = {
@@ -6,6 +8,7 @@ export const FIELD_LIMITS = {
   bookingTitleMax: 160,
   shortDescMax: 320,
   descMax: 1500,
+  marketplaceDescMax: 2000,
   bookingDescMax: 3000,
   requirementsMax: 1500,
   genreMax: 80,
@@ -13,12 +16,15 @@ export const FIELD_LIMITS = {
   keyMax: 32,
   durationMax: 16,
   instrumentationMax: 240,
+  marketplaceInstrumentationMax: 300,
   creditsMax: 200,
   productionInfoMax: 600,
   urlMax: 500,
   emailMax: 254,
   phoneMax: 40,
   nameMax: 120,
+  stageNameMax: 100,
+  bioMax: 1200,
   linksMax: 1000,
   budgetMax: 80,
   notesMax: 3000,
@@ -87,3 +93,65 @@ export function formatDuration(seconds: number): string {
   const secs = Math.floor(seconds % 60);
   return `${mins}:${secs.toString().padStart(2, '0')}`;
 }
+
+export function formatMoney(
+  cents: number,
+  currency: MarketplaceCurrency = 'USD',
+): string {
+  const amount = (Number.isFinite(cents) ? cents : 0) / 100;
+  const symbols: Record<MarketplaceCurrency, string> = {
+    USD: '$',
+    NGN: '₦',
+    GBP: '£',
+    EUR: '€',
+  };
+  const sym = symbols[currency] || '$';
+  return `${sym}${amount.toLocaleString('en-US', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+export function toMillisSafe(val: unknown): number {
+  if (
+    val &&
+    typeof val === 'object' &&
+    'toMillis' in val &&
+    typeof (val as { toMillis: () => number }).toMillis === 'function'
+  ) {
+    return (val as { toMillis: () => number }).toMillis();
+  }
+  if (val instanceof Date) {
+    return val.getTime();
+  }
+  return 0;
+}
+
+export const COMMUNITY_LIMITS = {
+  usernameMax: 40,
+  postTitleMax: 180,
+  postBodyMax: 6000,
+  commentBodyMax: 2500,
+  bioMax: 800,
+  collabDescMax: 2500,
+  maxTags: 8,
+  maxMentions: 15,
+} as const;
+
+export function toUsernameSlug(raw: string, fallbackSuffix = ''): string {
+  const cleaned = raw
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]+/g, '')
+    .slice(0, 28);
+  const base = cleaned.length >= 2 ? cleaned : `creator${fallbackSuffix.slice(0, 6)}`;
+  return base.slice(0, 40);
+}
+
+export function extractMentions(text: string, max = 10): string[] {
+  const matches = text.match(/@([a-zA-Z0-9_-]{2,40})/g) || [];
+  const unique = Array.from(
+    new Set(matches.map((m) => m.slice(1).toLowerCase())),
+  );
+  return unique.slice(0, max);
+}
+

@@ -58,6 +58,10 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [settings, setSettings] = useState<SiteSettings>(DEFAULT_SITE_SETTINGS);
 
   const refreshSiteData = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
       const [
@@ -160,7 +164,16 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setSettings({ ...DEFAULT_SITE_SETTINGS, ...(settingsDoc.data() as Partial<SiteSettings>) });
       }
     } catch (err) {
-      console.error('Error loading site content from Firestore:', err);
+      const msg = err instanceof Error ? err.message : String(err);
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
+      if (code === 'unavailable' || msg.includes('offline')) {
+        console.warn('Operating with local studio defaults while Firestore reconnects.');
+      } else {
+        console.error('Error loading site content from Firestore:', err);
+      }
     } finally {
       setLoading(false);
     }
@@ -168,6 +181,13 @@ export const SiteDataProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   useEffect(() => {
     void refreshSiteData();
+    const handleOnline = () => {
+      void refreshSiteData();
+    };
+    window.addEventListener('online', handleOnline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+    };
   }, [refreshSiteData]);
 
   return (

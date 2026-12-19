@@ -7,7 +7,10 @@
       "properties": {
         "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
         "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
-        "role": { "type": "string", "enum": ["super_admin", "admin", "studio_manager", "artist", "client"] },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "studio_manager", "producer", "artist", "client"] },
+        "roles": { "type": "array" },
+        "requestedAccountType": { "type": "string", "enum": ["artist", "producer"] },
+        "producerStatus": { "type": "string", "enum": ["none", "pending", "approved", "suspended", "rejected"] },
         "status": { "type": "string", "enum": ["active", "suspended"] },
         "createdAt": { "type": "string", "format": "date-time" },
         "updatedAt": { "type": "string", "format": "date-time" }
@@ -27,9 +30,459 @@
       },
       "required": ["uid", "email", "role", "displayName", "createdAt"]
     },
+    "ProducerProfile": {
+      "title": "ProducerProfile",
+      "description": "Public multi-vendor producer storefront profile with admin-controlled approval status.",
+      "type": "object",
+      "properties": {
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "stageName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "bio": { "type": "string", "maxLength": 1200 },
+        "country": { "type": "string", "maxLength": 80 },
+        "city": { "type": "string", "maxLength": 80 },
+        "genres": { "type": "array" },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "bannerUrl": { "type": "string", "maxLength": 500 },
+        "socialLinks": { "type": "object" },
+        "status": { "type": "string", "enum": ["pending", "approved", "suspended", "rejected"] },
+        "isFeatured": { "type": "boolean" },
+        "verifiedBadge": { "type": "boolean" },
+        "totalSalesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["producerUid", "stageName", "slug", "bio", "genres", "status", "isFeatured", "verifiedBadge", "totalSalesCount", "createdAt", "updatedAt"]
+    },
+    "ArtistProfile": {
+      "title": "ArtistProfile",
+      "description": "Private buyer profile and account preferences for artists.",
+      "type": "object",
+      "properties": {
+        "artistUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "artistName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "preferredGenres": { "type": "array" },
+        "bio": { "type": "string", "maxLength": 800 },
+        "country": { "type": "string", "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["artistUid", "artistName", "email", "preferredGenres", "createdAt", "updatedAt"]
+    },
+    "ProducerApplication": {
+      "title": "ProducerApplication",
+      "description": "Seller onboarding application reviewed by Kulzbeat admin before publishing rights are granted.",
+      "type": "object",
+      "properties": {
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "applicantEmail": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "stageName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "primaryGenres": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "portfolioLink": { "type": "string", "maxLength": 400 },
+        "dawSetup": { "type": "string", "maxLength": 200 },
+        "bio": { "type": "string", "minLength": 10, "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "reviewNotes": { "type": "string", "maxLength": 1000 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["applicantUid", "applicantEmail", "stageName", "primaryGenres", "bio", "status", "reviewNotes", "createdAt", "updatedAt"]
+    },
+    "MarketplaceProduct": {
+      "title": "MarketplaceProduct",
+      "description": "Multi-vendor digital beat or instrumental listed by an approved producer.",
+      "type": "object",
+      "properties": {
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "producerSlug": { "type": "string", "minLength": 2, "maxLength": 100, "pattern": "^[a-z0-9\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "bpm": { "type": "number" },
+        "musicalKey": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "mood": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "instrumentation": { "type": "string", "maxLength": 300 },
+        "duration": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "durationSeconds": { "type": "number" },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "previewAudioUrl": { "type": "string", "maxLength": 500 },
+        "masterFileKey": { "type": "string", "maxLength": 300 },
+        "masterFormat": { "type": "string", "enum": ["MP3", "WAV", "WAV + MP3", "WAV + Stems"] },
+        "masterFileSizeMb": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "basePriceCents": { "type": "number" },
+        "licenceOptions": { "type": "array" },
+        "exclusiveSold": { "type": "boolean" },
+        "isExclusiveAvailable": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["draft", "pending_review", "approved", "rejected", "unpublished", "suspended"] },
+        "moderationNotes": { "type": "string", "maxLength": 1000 },
+        "isPublished": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "salesCount": { "type": "number" },
+        "playsCount": { "type": "number" },
+        "favouritesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "producerUid",
+        "producerName",
+        "producerSlug",
+        "title",
+        "description",
+        "category",
+        "genre",
+        "bpm",
+        "musicalKey",
+        "mood",
+        "duration",
+        "durationSeconds",
+        "previewAudioUrl",
+        "masterFileKey",
+        "masterFormat",
+        "currency",
+        "basePriceCents",
+        "licenceOptions",
+        "exclusiveSold",
+        "isExclusiveAvailable",
+        "status",
+        "isPublished",
+        "isFeatured",
+        "salesCount",
+        "playsCount",
+        "favouritesCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductCategory": {
+      "title": "ProductCategory",
+      "description": "Marketplace genre or mood collection managed by administrators.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "kind": { "type": "string", "enum": ["genre", "mood", "collection"] },
+        "description": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "kind", "description", "order", "isActive", "updatedAt"]
+    },
+    "ProductLicence": {
+      "title": "ProductLicence",
+      "description": "Admin-configurable marketplace licence template with rights, pricing, and availability.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "defaultPriceCents": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "isExclusive": { "type": "boolean" },
+        "includedFormats": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "streamLimit": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "distributionLimit": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "usageTerms": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "isActive": { "type": "boolean" },
+        "order": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "defaultPriceCents", "currency", "isExclusive", "includedFormats", "streamLimit", "distributionLimit", "usageTerms", "isActive", "order", "updatedAt"]
+    },
+    "ShoppingCart": {
+      "title": "ShoppingCart",
+      "description": "Authenticated artist shopping cart holding selected marketplace beat licences.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "items": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "items", "updatedAt"]
+    },
+    "MarketplaceOrder": {
+      "title": "MarketplaceOrder",
+      "description": "Verified buyer order record with server-signed payment verification token.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40, "pattern": "^[A-Z0-9\\-]+$" },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "buyerEmail": { "type": "string", "minLength": 3, "maxLength": 254 },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "subtotalCents": { "type": "number" },
+        "platformCommissionCents": { "type": "number" },
+        "commissionRatePercent": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["paystack", "stripe", "test_verification"] },
+        "paymentMode": { "type": "string", "enum": ["live_verified", "sandbox_verified"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "verified", "refunded", "disputed", "failed"] },
+        "paymentReceiptSignature": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "itemCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber",
+        "buyerUid",
+        "buyerName",
+        "buyerEmail",
+        "currency",
+        "subtotalCents",
+        "platformCommissionCents",
+        "commissionRatePercent",
+        "paymentMethod",
+        "paymentMode",
+        "paymentStatus",
+        "paymentReceiptSignature",
+        "itemCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "OrderItem": {
+      "title": "OrderItem",
+      "description": "Line item connecting buyer, producer, beat product, licence tier, and financial split.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "licenceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isExclusive": { "type": "boolean" },
+        "usageTerms": { "type": "string", "maxLength": 2000 },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "priceCents": { "type": "number" },
+        "commissionCents": { "type": "number" },
+        "producerNetCents": { "type": "number" },
+        "entitlementSignature": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "status": { "type": "string", "enum": ["completed", "refunded", "disputed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "orderNumber",
+        "buyerUid",
+        "buyerDisplayName",
+        "producerUid",
+        "producerName",
+        "productId",
+        "productTitle",
+        "licenceName",
+        "isExclusive",
+        "currency",
+        "priceCents",
+        "commissionCents",
+        "producerNetCents",
+        "entitlementSignature",
+        "status",
+        "createdAt"
+      ]
+    },
+    "PaymentRecord": {
+      "title": "PaymentRecord",
+      "description": "Server-verified payment transaction record.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "provider": { "type": "string", "enum": ["paystack", "stripe", "test_verification"] },
+        "providerReference": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "amountCents": { "type": "number" },
+        "status": { "type": "string", "enum": ["verified", "pending", "refunded", "failed"] },
+        "paymentMode": { "type": "string", "enum": ["live_verified", "sandbox_verified"] },
+        "verificationSignature": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "buyerUid", "provider", "providerReference", "currency", "amountCents", "status", "paymentMode", "verificationSignature", "createdAt"]
+    },
+    "PlatformCommission": {
+      "title": "PlatformCommission",
+      "description": "Admin-only ledger tracking Kulzbeat marketplace platform commission per transaction.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grossCents": { "type": "number" },
+        "commissionRatePercent": { "type": "number" },
+        "commissionCents": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "status": { "type": "string", "enum": ["recorded", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderItemId", "buyerUid", "producerUid", "grossCents", "commissionRatePercent", "commissionCents", "currency", "status", "createdAt"]
+    },
+    "ProducerEarning": {
+      "title": "ProducerEarning",
+      "description": "Producer-isolated net revenue ledger after platform commission deduction.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "grossCents": { "type": "number" },
+        "commissionCents": { "type": "number" },
+        "netCents": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "payoutStatus": { "type": "string", "enum": ["held_pending_settlement", "available", "paid_out", "refunded"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderItemId", "buyerUid", "producerUid", "productId", "productTitle", "grossCents", "commissionCents", "netCents", "currency", "payoutStatus", "createdAt"]
+    },
+    "PayoutRecord": {
+      "title": "PayoutRecord",
+      "description": "Manual administrator-recorded producer payout statement.",
+      "type": "object",
+      "properties": {
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "amountCents": { "type": "number" },
+        "currency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "reference": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "method": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["recorded", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 500 },
+        "recordedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["producerUid", "producerName", "amountCents", "currency", "reference", "method", "status", "recordedBy", "createdAt"]
+    },
+    "DownloadEntitlement": {
+      "title": "DownloadEntitlement",
+      "description": "Verified purchase entitlement authorizing protected master downloads and licence documents.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderItemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "artworkUrl": { "type": "string", "maxLength": 500 },
+        "masterFileKey": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "masterFormat": { "type": "string", "maxLength": 40 },
+        "licenceName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isExclusive": { "type": "boolean" },
+        "usageTerms": { "type": "string", "maxLength": 2000 },
+        "entitlementSignature": { "type": "string", "minLength": 16, "maxLength": 256 },
+        "downloadCount": { "type": "number" },
+        "revoked": { "type": "boolean" },
+        "lastDownloadedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId",
+        "orderItemId",
+        "buyerUid",
+        "producerUid",
+        "producerName",
+        "productId",
+        "productTitle",
+        "masterFileKey",
+        "masterFormat",
+        "licenceName",
+        "isExclusive",
+        "entitlementSignature",
+        "downloadCount",
+        "revoked",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FavouriteProduct": {
+      "title": "FavouriteProduct",
+      "description": "User saved beat favourite record.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "productTitle": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "producerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "productId", "productTitle", "producerName", "createdAt"]
+    },
+    "ProducerFollower": {
+      "title": "ProducerFollower",
+      "description": "Follow relationship between buyer/artist and producer storefront.",
+      "type": "object",
+      "properties": {
+        "followerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerStageName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followerUid", "producerUid", "producerStageName", "createdAt"]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Buyer or listener review for a marketplace beat.",
+      "type": "object",
+      "properties": {
+        "productId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reviewerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "verifiedPurchase": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["published", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["productId", "producerUid", "reviewerUid", "reviewerName", "verifiedPurchase", "rating", "comment", "status", "createdAt"]
+    },
+    "MarketplaceDispute": {
+      "title": "MarketplaceDispute",
+      "description": "Order dispute or refund request reviewed by Kulzbeat administrators.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 40 },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "producerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "type": { "type": "string", "enum": ["refund_request", "file_issue", "copyright_report", "other"] },
+        "status": { "type": "string", "enum": ["open", "under_review", "refunded", "resolved", "dismissed"] },
+        "resolutionNotes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "buyerUid", "producerUid", "reason", "type", "status", "resolutionNotes", "createdAt", "updatedAt"]
+    },
+    "UserNotification": {
+      "title": "UserNotification",
+      "description": "Targeted user notification for approvals, orders, and marketplace updates.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "link": { "type": "string", "maxLength": 200 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "title", "body", "isRead", "createdAt"]
+    },
     "CatalogueTrack": {
       "title": "CatalogueTrack",
-      "description": "Searchable and licensable music catalogue asset with public preview audio only.",
+      "description": "Searchable and licensable studio music catalogue asset with public preview audio only.",
       "type": "object",
       "properties": {
         "title": { "type": "string", "minLength": 1, "maxLength": 140 },
@@ -198,10 +651,10 @@
     },
     "SiteContentDoc": {
       "title": "SiteContentDoc",
-      "description": "Editable homepage, about page, and company settings document.",
+      "description": "Editable homepage, about page, company settings, marketplace configuration, and community anti-spam settings.",
       "type": "object",
       "properties": {
-        "docType": { "type": "string", "enum": ["homepage", "about", "settings"] },
+        "docType": { "type": "string", "enum": ["homepage", "about", "settings", "marketplaceSettings", "communitySettings"] },
         "heroTitle": { "type": "string", "maxLength": 120 },
         "heroStatement": { "type": "string", "maxLength": 180 },
         "heroSupportText": { "type": "string", "maxLength": 500 },
@@ -223,12 +676,28 @@
         "positioning": { "type": "string", "maxLength": 240 },
         "contactEmail": { "type": "string", "maxLength": 254 },
         "contactPhone": { "type": "string", "maxLength": 60 },
+        "drumTriggerUrl": { "type": "string", "maxLength": 300 },
         "instagramUrl": { "type": "string", "maxLength": 300 },
         "youtubeUrl": { "type": "string", "maxLength": 300 },
         "spotifyUrl": { "type": "string", "maxLength": 300 },
         "xUrl": { "type": "string", "maxLength": 300 },
         "footerDescription": { "type": "string", "maxLength": 400 },
         "copyrightText": { "type": "string", "maxLength": 180 },
+        "commissionRatePercent": { "type": "number" },
+        "defaultCurrency": { "type": "string", "enum": ["USD", "NGN", "GBP", "EUR"] },
+        "maxPreviewSizeMb": { "type": "number" },
+        "maxMasterSizeMb": { "type": "number" },
+        "maxArtworkSizeMb": { "type": "number" },
+        "autoPayoutsEnabled": { "type": "boolean" },
+        "postCooldownSeconds": { "type": "number" },
+        "maxPostsPerDay": { "type": "number" },
+        "maxPromoPostsPerDay": { "type": "number" },
+        "requireVerifiedEmail": { "type": "boolean" },
+        "allowAudioUploads": { "type": "boolean" },
+        "allowImageUploads": { "type": "boolean" },
+        "maxImageSizeMb": { "type": "number" },
+        "maxAudioSizeMb": { "type": "number" },
+        "postingRestrictedToApproved": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["docType", "updatedAt"]
@@ -265,48 +734,317 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["title", "description", "rawAudioUrl", "processedAudioUrl", "isSample", "isPublished", "order", "updatedAt"]
+    },
+    "CommunityCategory": {
+      "title": "CommunityCategory",
+      "description": "Admin-managed discussion room category inside the Kulzbeat Creator Community.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "maxLength": 300 },
+        "order": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "postCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "description", "order", "isActive", "postCount", "updatedAt"]
+    },
+    "CommunityMemberProfile": {
+      "title": "CommunityMemberProfile",
+      "description": "Public creator community profile excluding private emails, payment info, and private phone numbers.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "designation": { "type": "string", "enum": ["Producer", "Artist", "Producer & Artist", "Audio Engineer", "Songwriter", "Musician", "Administrator"] },
+        "bio": { "type": "string", "maxLength": 800 },
+        "avatarUrl": { "type": "string", "maxLength": 500 },
+        "interests": { "type": "array" },
+        "location": { "type": "string", "maxLength": 80 },
+        "producerSlug": { "type": "string", "maxLength": 100 },
+        "portfolioHighlight": { "type": "string", "maxLength": 400 },
+        "isApprovedProducer": { "type": "boolean" },
+        "communityStatus": { "type": "string", "enum": ["active", "restricted", "suspended"] },
+        "postsCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "username", "displayName", "designation", "bio", "interests", "isApprovedProducer", "communityStatus", "postsCount", "createdAt", "updatedAt"]
+    },
+    "CommunityNotificationPrefs": {
+      "title": "CommunityNotificationPrefs",
+      "description": "Private member notification preference toggles.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "replies": { "type": "boolean" },
+        "comments": { "type": "boolean" },
+        "mentions": { "type": "boolean" },
+        "reactions": { "type": "boolean" },
+        "followedDiscussions": { "type": "boolean" },
+        "collabResponses": { "type": "boolean" },
+        "announcements": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "replies", "comments", "mentions", "reactions", "followedDiscussions", "collabResponses", "announcements", "updatedAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Creator community discussion thread with optional permitted media and approved-producer Track Market embed.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "authorDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorDesignation": { "type": "string", "maxLength": 40 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 500 },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categorySlug": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "categoryName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "body": { "type": "string", "minLength": 5, "maxLength": 6000 },
+        "tags": { "type": "array" },
+        "mentions": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "audioUrl": { "type": "string", "maxLength": 500 },
+        "audioTitle": { "type": "string", "maxLength": 140 },
+        "linkedProductId": { "type": "string", "maxLength": 128 },
+        "linkedProductTitle": { "type": "string", "maxLength": 140 },
+        "linkedProducerSlug": { "type": "string", "maxLength": 100 },
+        "linkedProductPriceLabel": { "type": "string", "maxLength": 40 },
+        "isPinned": { "type": "boolean" },
+        "isAnnouncement": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["published", "edited", "removed", "flagged"] },
+        "moderationReason": { "type": "string", "maxLength": 500 },
+        "likesCount": { "type": "number" },
+        "commentsCount": { "type": "number" },
+        "savesCount": { "type": "number" },
+        "engagementScore": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorUid",
+        "authorUsername",
+        "authorDisplayName",
+        "authorDesignation",
+        "categoryId",
+        "categorySlug",
+        "categoryName",
+        "title",
+        "body",
+        "tags",
+        "mentions",
+        "isPinned",
+        "isAnnouncement",
+        "status",
+        "likesCount",
+        "commentsCount",
+        "savesCount",
+        "engagementScore",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommunityComment": {
+      "title": "CommunityComment",
+      "description": "Comment or threaded reply on a community post.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "parentCommentId": { "type": "string", "maxLength": 128 },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "authorDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorDesignation": { "type": "string", "maxLength": 40 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 500 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2500 },
+        "mentions": { "type": "array" },
+        "status": { "type": "string", "enum": ["published", "removed"] },
+        "likesCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "parentCommentId", "authorUid", "authorUsername", "authorDisplayName", "authorDesignation", "body", "mentions", "status", "likesCount", "createdAt", "updatedAt"]
+    },
+    "CommunityReaction": {
+      "title": "CommunityReaction",
+      "description": "Member reaction on a post or comment.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["post", "comment"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reactionType": { "type": "string", "enum": ["like", "fire", "helpful", "collab"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "targetType", "targetId", "postId", "reactionType", "createdAt"]
+    },
+    "CommunityTag": {
+      "title": "CommunityTag",
+      "description": "Community topic tag index for filtering discussions.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 48, "pattern": "^[a-z0-9\\-]+$" },
+        "usageCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "slug", "usageCount", "updatedAt"]
+    },
+    "CommunityReport": {
+      "title": "CommunityReport",
+      "description": "Abuse or guideline violation report reviewed by community moderators and admins.",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "targetType": { "type": "string", "enum": ["post", "comment", "collaboration", "profile"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetAuthorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "details": { "type": "string", "maxLength": 1500 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "removed_content", "dismissed"] },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "resolutionNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reporterName", "targetType", "targetId", "targetAuthorUid", "reason", "details", "status", "resolutionNotes", "createdAt", "updatedAt"]
+    },
+    "CommunityFollow": {
+      "title": "CommunityFollow",
+      "description": "Discussion follow, saved bookmark, or creator follow relationship.",
+      "type": "object",
+      "properties": {
+        "userUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "followType": { "type": "string", "enum": ["discussion_follow", "discussion_save", "member_follow"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetTitle": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userUid", "followType", "targetId", "targetTitle", "createdAt"]
+    },
+    "CommunityNotification": {
+      "title": "CommunityNotification",
+      "description": "Member notification for replies, comments, mentions, reactions, collaborations, and announcements.",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "type": { "type": "string", "enum": ["reply", "comment", "mention", "reaction", "followed_discussion", "collab_response", "announcement"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "body": { "type": "string", "minLength": 2, "maxLength": 500 },
+        "link": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "actorUid", "actorName", "type", "title", "body", "link", "targetId", "isRead", "createdAt"]
+    },
+    "CollaborationListing": {
+      "title": "CollaborationListing",
+      "description": "Collaboration opportunity listing connecting producers, vocalists, artists, songwriters, and engineers.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUsername": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "authorDisplayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "authorDesignation": { "type": "string", "maxLength": 40 },
+        "authorAvatarUrl": { "type": "string", "maxLength": 500 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "seekingRole": { "type": "string", "enum": ["Producer", "Artist", "Vocalist", "Songwriter", "Mixing Engineer", "Instrumentalist", "Studio Collaborator"] },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "projectType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "compensationType": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "compensationDetails": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "closed"] },
+        "contactMethod": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "responsesCount": { "type": "number" },
+        "isFeatured": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorUsername", "authorDisplayName", "authorDesignation", "title", "description", "seekingRole", "genre", "projectType", "compensationType", "status", "contactMethod", "responsesCount", "isFeatured", "createdAt", "updatedAt"]
+    },
+    "CollaborationResponse": {
+      "title": "CollaborationResponse",
+      "description": "Private pitch response sent by an interested creator to a collaboration listing owner.",
+      "type": "object",
+      "properties": {
+        "listingId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "listingAuthorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "responderUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "responderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "responderUsername": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "portfolioLink": { "type": "string", "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "accepted", "declined"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["listingId", "listingAuthorUid", "responderUid", "responderName", "responderUsername", "message", "status", "createdAt"]
+    },
+    "CommunityModerator": {
+      "title": "CommunityModerator",
+      "description": "Authorized community moderator roster managed by administrators.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["moderator", "community_admin"] },
+        "assignedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "role", "assignedBy", "createdAt"]
     }
   },
   "firestore": {
-    "/users/{userId}": {
-      "schema": { "$ref": "#/entities/UserProfile" },
-      "description": "User role records (no PII)."
-    },
-    "/admins/{adminId}": {
-      "schema": { "$ref": "#/entities/AdminMember" },
-      "description": "Authorized admin members."
-    },
-    "/catalogue/{trackId}": {
-      "schema": { "$ref": "#/entities/CatalogueTrack" },
-      "description": "Published and draft music catalogue tracks."
-    },
-    "/categories/{categoryId}": {
-      "schema": { "$ref": "#/entities/SoundCategory" },
-      "description": "Homepage Sound Universe categories."
-    },
-    "/bookings/{bookingId}": {
-      "schema": { "$ref": "#/entities/BookingRequest" },
-      "description": "Project booking requests with admin-only read/update access."
-    },
-    "/services/{serviceId}": {
-      "schema": { "$ref": "#/entities/StudioService" },
-      "description": "Studio production and engineering services."
-    },
-    "/portfolio/{projectId}": {
-      "schema": { "$ref": "#/entities/PortfolioProject" },
-      "description": "Admin-published portfolio works."
-    },
-    "/siteContent/{docId}": {
-      "schema": { "$ref": "#/entities/SiteContentDoc" },
-      "description": "Editable homepage, about, and company settings."
-    },
-    "/licensingEnquiries/{enquiryId}": {
-      "schema": { "$ref": "#/entities/LicensingEnquiry" },
-      "description": "Licensing enquiries for catalogue tracks."
-    },
-    "/soundLabDemos/{demoId}": {
-      "schema": { "$ref": "#/entities/SoundLabDemo" },
-      "description": "Sound Lab A/B unprocessed vs processed audio demos."
-    }
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" }, "description": "User role records (no PII)." },
+    "/admins/{adminId}": { "schema": { "$ref": "#/entities/AdminMember" }, "description": "Authorized admin members." },
+    "/producerProfiles/{producerUid}": { "schema": { "$ref": "#/entities/ProducerProfile" }, "description": "Public multi-vendor producer storefronts." },
+    "/artistProfiles/{artistUid}": { "schema": { "$ref": "#/entities/ArtistProfile" }, "description": "Private artist buyer profiles." },
+    "/producerApplications/{applicationId}": { "schema": { "$ref": "#/entities/ProducerApplication" }, "description": "Producer onboarding applications reviewed by admin." },
+    "/marketplaceProducts/{productId}": { "schema": { "$ref": "#/entities/MarketplaceProduct" }, "description": "Multi-vendor beats and instrumentals." },
+    "/productCategories/{categoryId}": { "schema": { "$ref": "#/entities/ProductCategory" }, "description": "Marketplace genres, moods, and curated collections." },
+    "/productLicences/{licenceId}": { "schema": { "$ref": "#/entities/ProductLicence" }, "description": "Admin-configurable licence templates and usage rules." },
+    "/shoppingCarts/{userId}": { "schema": { "$ref": "#/entities/ShoppingCart" }, "description": "Private buyer shopping cart." },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/MarketplaceOrder" }, "description": "Verified marketplace purchase orders." },
+    "/orderItems/{itemId}": { "schema": { "$ref": "#/entities/OrderItem" }, "description": "Line items linking buyer, producer, and licence." },
+    "/payments/{paymentId}": { "schema": { "$ref": "#/entities/PaymentRecord" }, "description": "Payment verification records." },
+    "/platformCommissions/{commissionId}": { "schema": { "$ref": "#/entities/PlatformCommission" }, "description": "Admin-only platform commission ledger." },
+    "/producerEarnings/{earningId}": { "schema": { "$ref": "#/entities/ProducerEarning" }, "description": "Producer net revenue ledger." },
+    "/payoutRecords/{payoutId}": { "schema": { "$ref": "#/entities/PayoutRecord" }, "description": "Manual administrator payout statements." },
+    "/downloads/{downloadId}": { "schema": { "$ref": "#/entities/DownloadEntitlement" }, "description": "Authorized purchase download entitlements." },
+    "/favourites/{favId}": { "schema": { "$ref": "#/entities/FavouriteProduct" }, "description": "Saved artist beat favourites." },
+    "/producerFollowers/{followId}": { "schema": { "$ref": "#/entities/ProducerFollower" }, "description": "Producer follower records." },
+    "/reviews/{reviewId}": { "schema": { "$ref": "#/entities/ProductReview" }, "description": "Marketplace beat reviews." },
+    "/disputes/{disputeId}": { "schema": { "$ref": "#/entities/MarketplaceDispute" }, "description": "Order disputes and refund reviews." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/UserNotification" }, "description": "Role-targeted notifications." },
+    "/catalogue/{trackId}": { "schema": { "$ref": "#/entities/CatalogueTrack" }, "description": "Published and draft studio music catalogue tracks." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/SoundCategory" }, "description": "Homepage Sound Universe categories." },
+    "/bookings/{bookingId}": { "schema": { "$ref": "#/entities/BookingRequest" }, "description": "Project booking requests with admin-only read/update access." },
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/StudioService" }, "description": "Studio production and engineering services." },
+    "/portfolio/{projectId}": { "schema": { "$ref": "#/entities/PortfolioProject" }, "description": "Admin-published portfolio works." },
+    "/siteContent/{docId}": { "schema": { "$ref": "#/entities/SiteContentDoc" }, "description": "Editable homepage, about, company settings, marketplace settings, and community settings." },
+    "/licensingEnquiries/{enquiryId}": { "schema": { "$ref": "#/entities/LicensingEnquiry" }, "description": "Licensing enquiries for catalogue tracks." },
+    "/soundLabDemos/{demoId}": { "schema": { "$ref": "#/entities/SoundLabDemo" }, "description": "Sound Lab A/B unprocessed vs processed audio demos." },
+    "/communityCategories/{categoryId}": { "schema": { "$ref": "#/entities/CommunityCategory" }, "description": "Discussion categories managed by admins." },
+    "/communityMemberProfiles/{memberUid}": { "schema": { "$ref": "#/entities/CommunityMemberProfile" }, "description": "Public creator profiles without private account PII." },
+    "/communityNotificationPrefs/{userId}": { "schema": { "$ref": "#/entities/CommunityNotificationPrefs" }, "description": "Private member notification preference toggles." },
+    "/communityPosts/{postId}": { "schema": { "$ref": "#/entities/CommunityPost" }, "description": "Community discussion threads and announcements." },
+    "/communityComments/{commentId}": { "schema": { "$ref": "#/entities/CommunityComment" }, "description": "Post comments and nested replies." },
+    "/communityReactions/{reactionId}": { "schema": { "$ref": "#/entities/CommunityReaction" }, "description": "Member reactions on posts and comments." },
+    "/communityTags/{tagSlug}": { "schema": { "$ref": "#/entities/CommunityTag" }, "description": "Community topic tag index." },
+    "/communityReports/{reportId}": { "schema": { "$ref": "#/entities/CommunityReport" }, "description": "Moderation reports submitted by community members." },
+    "/communityFollows/{followId}": { "schema": { "$ref": "#/entities/CommunityFollow" }, "description": "Discussion follows, saved posts, and creator follows." },
+    "/communityNotifications/{notificationId}": { "schema": { "$ref": "#/entities/CommunityNotification" }, "description": "Community activity notifications." },
+    "/collaborationListings/{listingId}": { "schema": { "$ref": "#/entities/CollaborationListing" }, "description": "Music collaboration opportunity postings." },
+    "/collaborationResponses/{responseId}": { "schema": { "$ref": "#/entities/CollaborationResponse" }, "description": "Private responses to collaboration listings." },
+    "/communityModerators/{modUid}": { "schema": { "$ref": "#/entities/CommunityModerator" }, "description": "Assigned community moderators." }
   }
 }

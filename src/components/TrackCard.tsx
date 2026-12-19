@@ -17,14 +17,12 @@ export const TrackCard: React.FC<TrackCardProps> = ({ track, queueList }) => {
 
   return (
     <article
-      className={`group rounded-2xl border transition-colors bg-white dark:bg-[#202020] ${
-        isActive
-          ? 'border-[#FACC15]'
-          : 'border-black/10 dark:border-white/10 hover:border-black/25 dark:hover:border-white/25'
-      } p-3.5 flex flex-col`}
+      className={`group rounded-2xl fluent-card fluent-card-hover p-3.5 flex flex-col ${
+        isActive ? 'ring-1 ring-[#0078D4] dark:ring-[#50B0F0]' : ''
+      }`}
     >
       {/* Artwork + Play Overlay */}
-      <div className="relative aspect-square rounded-xl overflow-hidden mb-3.5 bg-[#181818]">
+      <div className="relative aspect-square rounded-xl overflow-hidden mb-3.5 bg-[#252525]">
         <ArtworkImage
           src={track.artworkUrl}
           alt={`${track.title} artwork`}
@@ -36,10 +34,10 @@ export const TrackCard: React.FC<TrackCardProps> = ({ track, queueList }) => {
           type="button"
           onClick={() => playTrack(track, queueList)}
           aria-label={isTrackPlaying ? `Pause ${track.title}` : `Play ${track.title}`}
-          className={`absolute bottom-3 right-3 w-11 h-11 rounded-full flex items-center justify-center shadow-lg transition-all duration-200 ${
+          className={`absolute bottom-3 right-3 w-11 h-11 rounded-full fluent-btn-primary flex items-center justify-center transition-all duration-200 ${
             isTrackPlaying
-              ? 'bg-[#FACC15] text-[#101010] opacity-100 scale-100'
-              : 'bg-[#FACC15] text-[#101010] opacity-95 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0 hover:bg-[#EAB308]'
+              ? 'opacity-100 scale-100'
+              : 'opacity-95 sm:opacity-0 sm:translate-y-1 sm:group-hover:opacity-100 sm:group-hover:translate-y-0'
           }`}
         >
           {isTrackPlaying ? (
@@ -51,7 +49,7 @@ export const TrackCard: React.FC<TrackCardProps> = ({ track, queueList }) => {
       </div>
 
       {/* Unboxed Clean Metadata */}
-      <div className="flex items-center justify-between gap-2 text-xs text-[#777777] dark:text-neutral-400 mb-1">
+      <div className="flex items-center justify-between gap-2 text-xs text-[#64748B] dark:text-slate-400 mb-1">
         <span className="truncate font-medium">
           {track.category}
           {track.isSample ? ' · Sample' : ''}
@@ -61,24 +59,24 @@ export const TrackCard: React.FC<TrackCardProps> = ({ track, queueList }) => {
 
       <Link
         to={`/catalogue/${track.id}`}
-        className="font-display font-semibold text-base tracking-tight text-[#101010] dark:text-white hover:text-[#CA8A04] dark:hover:text-[#FACC15] transition-colors line-clamp-1 mb-0.5"
+        className="font-display font-semibold text-base tracking-tight text-[#1A1A1A] dark:text-[#F5F5F5] hover:text-[#0078D4] dark:hover:text-[#50B0F0] transition-colors line-clamp-1 mb-0.5"
       >
         {track.title}
       </Link>
 
-      <p className="text-xs text-[#4A4A48] dark:text-neutral-400 truncate mb-3">
+      <p className="text-xs text-[#475569] dark:text-slate-400 truncate mb-3">
         {track.credits}
       </p>
 
       {/* Bottom Technical Line */}
-      <div className="mt-auto pt-2.5 border-t border-black/5 dark:border-white/5 flex items-center justify-between text-[11px] text-[#777777]">
+      <div className="mt-auto pt-2.5 border-t border-slate-900/6 dark:border-white/8 flex items-center justify-between text-[11px] text-[#64748B] dark:text-slate-400">
         <span className="truncate font-mono tabular-nums">
           {track.genre} · {track.bpm} BPM · {track.musicalKey}
         </span>
         <Link
           to={`/catalogue/${track.id}`}
           aria-label={`View details for ${track.title}`}
-          className="inline-flex items-center gap-0.5 font-medium text-[#101010] dark:text-white hover:text-[#CA8A04] dark:hover:text-[#FACC15] shrink-0 ml-2"
+          className="inline-flex items-center gap-0.5 font-semibold text-[#0078D4] dark:text-[#50B0F0] hover:underline shrink-0 ml-2"
         >
           <span>Details</span>
           <ArrowUpRight className="w-3.5 h-3.5" />

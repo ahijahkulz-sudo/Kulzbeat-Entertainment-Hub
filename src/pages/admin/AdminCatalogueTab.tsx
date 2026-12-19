@@ -199,8 +199,8 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="font-display font-bold text-xl">Catalogue Management</h2>
-          <p className="text-xs text-[#777777]">
+          <h2 className="font-display font-bold text-xl text-[#1A1A1A] dark:text-[#F5F5F5]">Catalogue Management</h2>
+          <p className="text-xs text-[#64748B] dark:text-slate-400">
             Publish preview-only audio assets. Never link private unmastered stems or master files in public preview URLs.
           </p>
         </div>
@@ -211,7 +211,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
             resetForm();
             setShowForm(true);
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-xs hover:bg-[#EAB308] whitespace-nowrap shrink-0 min-h-[40px]"
+          className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs whitespace-nowrap shrink-0 min-h-[40px]"
         >
           <Plus className="w-4 h-4" />
           <span>Add Catalogue Entry</span>
@@ -219,15 +219,15 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
       </div>
 
       {statusMessage && (
-        <div className="rounded-xl border border-[#FACC15]/40 bg-[#FACC15]/10 px-4 py-3 text-xs font-medium">
+        <div className="rounded-xl border border-[#0078D4]/30 bg-[#0078D4]/10 px-4 py-3 text-xs font-medium text-[#0F6CBD] dark:text-[#50B0F0]">
           {statusMessage}
         </div>
       )}
 
       {showForm && (
-        <div className="rounded-2xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#181818] p-6 space-y-5">
+        <div className="fluent-card rounded-2xl p-6 space-y-5">
           <div className="flex items-center justify-between">
-            <h3 className="font-display font-bold text-lg">
+            <h3 className="font-display font-bold text-lg text-[#1A1A1A] dark:text-[#F5F5F5]">
               {editingId ? 'Edit Catalogue Entry' : 'New Catalogue Entry'}
             </h3>
             <button
@@ -237,7 +237,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                 resetForm();
               }}
               aria-label="Close form"
-              className="p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/10"
+              className="p-2 rounded-lg hover:bg-slate-900/5 dark:hover:bg-white/10 text-[#64748B] dark:text-slate-400"
             >
               <X className="w-4 h-4" />
             </button>
@@ -245,21 +245,21 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-xs font-semibold mb-1">Track Title *</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Track Title *</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.titleMax}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Category *</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Category *</label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as CatalogueCategory)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               >
                 {CATALOGUE_CATEGORIES.map((c) => (
                   <option key={c} value={c}>
@@ -272,48 +272,48 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
             <div>
-              <label className="block text-xs font-semibold mb-1">Genre</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Genre</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.genreMax}
                 value={genre}
                 onChange={(e) => setGenre(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">BPM</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">BPM</label>
               <input
                 type="number"
                 min={0}
                 max={320}
                 value={bpm}
                 onChange={(e) => setBpm(Number(e.target.value))}
-                className="w-full px-3 py-2 rounded-lg text-sm font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Musical Key</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Musical Key</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.keyMax}
                 value={musicalKey}
                 onChange={(e) => setMusicalKey(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Mood</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Mood</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.moodMax}
                 value={mood}
                 onChange={(e) => setMood(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Duration (M:SS)</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Duration (M:SS)</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.durationMax}
@@ -325,44 +325,44 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                     setDurationSeconds((Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0));
                   }
                 }}
-                className="w-full px-3 py-2 rounded-lg text-sm font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold mb-1">Production Credits *</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Production Credits *</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.creditsMax}
                 value={credits}
                 onChange={(e) => setCredits(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1">Instrumentation</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Instrumentation</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.instrumentationMax}
                 value={instrumentation}
                 onChange={(e) => setInstrumentation(e.target.value)}
                 placeholder="e.g., Live Bass, Guitar, Synth Pad"
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold mb-1">Artwork URL</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Artwork URL</label>
               <input
                 type="text"
                 maxLength={FIELD_LIMITS.urlMax}
                 value={artworkUrl}
                 onChange={(e) => setArtworkUrl(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-xs font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 mb-1.5"
+                className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none mb-1.5"
               />
               <div className="flex flex-wrap gap-1.5">
                 {ARTWORK_PRESETS.map((p) => (
@@ -370,7 +370,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                     key={p.url}
                     type="button"
                     onClick={() => setArtworkUrl(p.url)}
-                    className="text-[11px] px-2 py-1 rounded bg-black/5 dark:bg-white/10 hover:bg-[#FACC15] hover:text-[#101010]"
+                    className="text-[11px] px-2.5 py-1 rounded-lg bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#475569] dark:text-slate-300 hover:bg-[#0078D4] hover:text-white hover:border-[#0078D4] transition"
                   >
                     {p.label}
                   </button>
@@ -379,7 +379,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold mb-1">
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">
                 Public Audio Preview URL (Preview Only)
               </label>
               <input
@@ -388,7 +388,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                 value={previewAudioUrl}
                 onChange={(e) => setPreviewAudioUrl(e.target.value)}
                 placeholder="https://... or /samples/..."
-                className="w-full px-3 py-2 rounded-lg text-xs font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 mb-1.5"
+                className="w-full px-3 py-2 rounded-xl text-xs font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none mb-1.5"
               />
               <div className="flex flex-wrap gap-1.5">
                 {AUDIO_PRESETS.map((p) => (
@@ -396,7 +396,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                     key={p.url}
                     type="button"
                     onClick={() => setPreviewAudioUrl(p.url)}
-                    className="text-[11px] px-2 py-1 rounded bg-black/5 dark:bg-white/10 hover:bg-[#FACC15] hover:text-[#101010]"
+                    className="text-[11px] px-2.5 py-1 rounded-lg bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#475569] dark:text-slate-300 hover:bg-[#0078D4] hover:text-white hover:border-[#0078D4] transition"
                   >
                     {p.label}
                   </button>
@@ -406,23 +406,23 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold mb-1">Description</label>
+            <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Description</label>
             <textarea
               rows={2}
               maxLength={FIELD_LIMITS.descMax}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+              className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-semibold mb-1">Licensing Status</label>
+              <label className="block text-xs font-semibold mb-1 text-[#1A1A1A] dark:text-[#F5F5F5]">Licensing Status</label>
               <select
                 value={licensingStatus}
                 onChange={(e) => setLicensingStatus(e.target.value as LicensingStatus)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               >
                 <option value="Available for Enquiry">Available for Enquiry</option>
                 <option value="Enquiry Only">Enquiry Only</option>
@@ -430,7 +430,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
               </select>
             </div>
             <div>
-              <label className="block text-xs font-semibold mb-1.5">
+              <label className="block text-xs font-semibold mb-1.5 text-[#1A1A1A] dark:text-[#F5F5F5]">
                 Available Proposed Licences
               </label>
               <div className="flex flex-wrap gap-2">
@@ -441,10 +441,10 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                       key={opt}
                       type="button"
                       onClick={() => toggleLicence(opt)}
-                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border ${
+                      className={`px-2.5 py-1.5 rounded-lg text-[11px] font-medium border transition ${
                         checked
-                          ? 'bg-[#FACC15] text-[#101010] border-[#FACC15]'
-                          : 'border-black/10 dark:border-white/10'
+                          ? 'bg-[#0078D4] text-white border-[#0078D4]'
+                          : 'border-slate-900/10 dark:border-white/10 text-[#475569] dark:text-slate-300 hover:border-[#0078D4]/50'
                       }`}
                     >
                       {opt}
@@ -456,32 +456,32 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
           </div>
 
           <div className="flex flex-wrap items-center gap-6 pt-2">
-            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer text-[#1A1A1A] dark:text-[#F5F5F5]">
               <input
                 type="checkbox"
                 checked={isFeatured}
                 onChange={(e) => setIsFeatured(e.target.checked)}
-                className="accent-[#FACC15]"
+                className="accent-[#0078D4] dark:accent-[#50B0F0]"
               />
               <span>Feature on Homepage</span>
             </label>
-            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer">
+            <label className="inline-flex items-center gap-2 text-xs font-medium cursor-pointer text-[#1A1A1A] dark:text-[#F5F5F5]">
               <input
                 type="checkbox"
                 checked={isSample}
                 onChange={(e) => setIsSample(e.target.checked)}
-                className="accent-[#FACC15]"
+                className="accent-[#0078D4] dark:accent-[#50B0F0]"
               />
               <span>Label as Sample Content</span>
             </label>
           </div>
 
-          <div className="flex flex-wrap gap-3 pt-4 border-t border-black/10 dark:border-white/10">
+          <div className="flex flex-wrap gap-3 pt-4 border-t border-slate-900/10 dark:border-white/10">
             <button
               type="button"
               disabled={saving}
               onClick={() => void handleSave(false)}
-              className="px-4 py-2.5 rounded-xl border border-black/15 dark:border-white/15 text-xs font-semibold"
+              className="px-4 py-2.5 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-xs font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
             >
               Save as Draft
             </button>
@@ -489,7 +489,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
               type="button"
               disabled={saving}
               onClick={() => void handleSave(true)}
-              className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#FACC15] text-[#101010] text-xs font-bold hover:bg-[#EAB308]"
+              className="fluent-btn-primary inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs font-semibold"
             >
               <Check className="w-4 h-4" />
               <span>{saving ? 'Saving...' : 'Publish to Catalogue'}</span>
@@ -499,36 +499,36 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
       )}
 
       {/* Existing Catalogue Table */}
-      <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] overflow-hidden">
+      <div className="fluent-card rounded-2xl overflow-hidden">
         {tracks.length === 0 ? (
-          <div className="p-8 text-center text-sm text-[#777777]">
+          <div className="p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
             No entries in the Firestore catalogue collection yet. Create your first entry above or seed samples from Overview.
           </div>
         ) : (
-          <div className="divide-y divide-black/10 dark:divide-white/10">
+          <div className="divide-y divide-slate-900/10 dark:divide-white/10">
             {tracks.map((track) => (
               <div
                 key={track.id}
                 className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-[#101010]">
+                  <div className="w-12 h-12 rounded-xl overflow-hidden shrink-0 bg-slate-900">
                     <ArtworkImage src={track.artworkUrl} alt={track.title} title={track.title} />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm truncate">
+                    <p className="font-semibold text-sm text-[#1A1A1A] dark:text-[#F5F5F5] truncate">
                       {track.title}{' '}
                       {track.isSample && (
-                        <span className="text-xs font-normal text-[#777777]">(Sample)</span>
+                        <span className="text-xs font-normal text-[#64748B] dark:text-slate-400">(Sample)</span>
                       )}
                     </p>
-                    <p className="text-xs text-[#777777] truncate font-mono tabular-nums">
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 truncate font-mono tabular-nums">
                       {track.category} · {track.genre} · {track.bpm} BPM ·{' '}
                       <span
                         className={
                           track.isPublished
                             ? 'text-emerald-600 dark:text-emerald-400 font-semibold'
-                            : 'text-amber-600 dark:text-[#FACC15]'
+                            : 'text-[#0078D4] dark:text-[#50B0F0] font-semibold'
                         }
                       >
                         {track.isPublished ? 'Published' : 'Draft'}
@@ -541,7 +541,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                   <button
                     type="button"
                     onClick={() => void togglePublish(track)}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-black/10 dark:border-white/10 text-xs font-medium hover:border-[#FACC15]"
+                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-900/10 dark:border-white/10 text-xs font-medium text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                   >
                     {track.isPublished ? (
                       <>
@@ -559,7 +559,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                     type="button"
                     onClick={() => openEdit(track)}
                     aria-label={`Edit ${track.title}`}
-                    className="p-2 rounded-lg border border-black/10 dark:border-white/10 hover:border-[#FACC15]"
+                    className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -575,7 +575,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                       <button
                         type="button"
                         onClick={() => setConfirmDeleteId(null)}
-                        className="px-2 py-1.5 rounded-lg text-xs text-[#777777]"
+                        className="px-2 py-1.5 rounded-lg text-xs text-[#64748B] dark:text-slate-400"
                       >
                         Cancel
                       </button>
@@ -585,7 +585,7 @@ export const AdminCatalogueTab: React.FC<Props> = ({ tracks, onReload }) => {
                       type="button"
                       onClick={() => setConfirmDeleteId(track.id)}
                       aria-label={`Delete ${track.title}`}
-                      className="p-2 rounded-lg border border-black/10 dark:border-white/10 text-red-500 hover:bg-red-500/10"
+                      className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-red-500 hover:bg-red-500/10"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>

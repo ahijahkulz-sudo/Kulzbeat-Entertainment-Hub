@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   collection,
   doc,
@@ -18,9 +19,11 @@ import {
   LayoutDashboard,
   Lock,
   LogOut,
+  MessageSquareText,
   Settings,
   ShieldAlert,
   Sparkles,
+  Store,
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useSiteData } from '../contexts/SiteDataContext';
@@ -41,10 +44,20 @@ import type {
 } from '../types/kulzbeat';
 import { AdminBookingsTab } from './admin/AdminBookingsTab';
 import { AdminCatalogueTab } from './admin/AdminCatalogueTab';
+import { AdminCommunityTab } from './admin/AdminCommunityTab';
 import { AdminContentSettingsTab } from './admin/AdminContentSettingsTab';
+import { AdminMarketplaceTab } from './admin/AdminMarketplaceTab';
 import { AdminServicesPortfolioTab } from './admin/AdminServicesPortfolioTab';
 
-type AdminTab = 'overview' | 'catalogue' | 'bookings' | 'services' | 'enquiries' | 'settings';
+type AdminTab =
+  | 'overview'
+  | 'marketplace'
+  | 'community'
+  | 'catalogue'
+  | 'bookings'
+  | 'services'
+  | 'enquiries'
+  | 'settings';
 
 export const AdminDashboardPage: React.FC = () => {
   const { authReady, signingIn, user, isAdmin, userRole, authError, signInWithGoogle, signOutUser } =
@@ -205,7 +218,7 @@ export const AdminDashboardPage: React.FC = () => {
 
   if (!authReady) {
     return (
-      <div className="max-w-4xl mx-auto px-4 py-20 text-center text-sm text-[#777777]">
+      <div className="max-w-4xl mx-auto px-4 py-20 text-center text-sm text-[#64748B] dark:text-slate-400">
         Verifying studio authentication...
       </div>
     );
@@ -215,29 +228,35 @@ export const AdminDashboardPage: React.FC = () => {
   if (!user) {
     return (
       <div className="max-w-md mx-auto px-4 py-16 sm:py-24">
-        <div className="rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-8 text-center space-y-5">
-          <div className="w-12 h-12 rounded-2xl bg-[#FACC15]/15 flex items-center justify-center mx-auto">
-            <Lock className="w-6 h-6 text-[#CA8A04] dark:text-[#FACC15]" />
+        <div className="fluent-card rounded-3xl p-8 text-center space-y-5">
+          <div className="w-12 h-12 rounded-2xl bg-[#0078D4]/12 dark:bg-[#50B0F0]/15 flex items-center justify-center mx-auto">
+            <Lock className="w-6 h-6 text-[#0078D4] dark:text-[#50B0F0]" />
           </div>
           <div>
-            <h1 className="font-display font-bold text-2xl tracking-tight mb-2">
+            <h1 className="font-display font-bold text-2xl tracking-tight text-[#1A1A1A] dark:text-[#F5F5F5] mb-2">
               Kulzbeat Studio Admin
             </h1>
-            <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+            <p className="text-sm text-[#64748B] dark:text-slate-400">
               Sign in with your authorized Google account to manage catalogue releases, bookings, services, portfolio, and studio settings.
             </p>
           </div>
           {authError && (
-            <p className="text-xs text-red-500 bg-red-500/10 rounded-lg p-3">{authError}</p>
+            <p className="text-xs text-red-500 bg-red-500/10 rounded-xl p-3">{authError}</p>
           )}
           <button
             type="button"
             disabled={signingIn}
             onClick={() => void signInWithGoogle()}
-            className="w-full py-3.5 px-5 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-sm hover:bg-[#EAB308] disabled:opacity-60 transition-colors"
+            className="fluent-btn-primary w-full py-3.5 px-5 rounded-xl font-semibold text-sm disabled:opacity-60"
           >
             {signingIn ? 'Opening Google Sign-In...' : 'Sign In with Google'}
           </button>
+          <Link
+            to="/auth"
+            className="block w-full py-3 px-5 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-xs font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
+          >
+            Or Sign In with Email &amp; Password
+          </Link>
         </div>
       </div>
     );
@@ -247,18 +266,20 @@ export const AdminDashboardPage: React.FC = () => {
   if (!isAdmin) {
     return (
       <div className="max-w-lg mx-auto px-4 py-16 sm:py-24">
-        <div className="rounded-3xl border border-red-500/30 bg-white dark:bg-[#181818] p-8 text-center space-y-4">
+        <div className="fluent-card rounded-3xl border border-red-500/30 p-8 text-center space-y-4">
           <div className="w-12 h-12 rounded-2xl bg-red-500/10 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6 text-red-500" />
           </div>
-          <h1 className="font-display font-bold text-2xl">Administrator Access Required</h1>
-          <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+          <h1 className="font-display font-bold text-2xl text-[#1A1A1A] dark:text-[#F5F5F5]">
+            Administrator Access Required
+          </h1>
+          <p className="text-sm text-[#64748B] dark:text-slate-400">
             Signed in as <strong>{user.email}</strong> (role: <code>{userRole || 'client'}</code>). This account is not authorized to access Kulzbeat administrative controls.
           </p>
           <button
             type="button"
             onClick={() => void signOutUser()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-black/15 dark:border-white/15 text-sm font-semibold"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-sm font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
           >
             <LogOut className="w-4 h-4" />
             <span>Sign Out</span>
@@ -276,21 +297,21 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-8">
       {/* Top Bar */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-black/10 dark:border-white/10 pb-6">
+      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-900/10 dark:border-white/10 pb-6">
         <div>
-          <p className="text-xs font-mono uppercase tracking-widest text-[#CA8A04] dark:text-[#FACC15]">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#0078D4] dark:text-[#50B0F0]">
             Private Studio Control · {userRole}
           </p>
-          <h1 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
+          <h1 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-[#1A1A1A] dark:text-[#F5F5F5]">
             Kulzbeat Admin Dashboard
           </h1>
-          <p className="text-xs text-[#777777] mt-0.5">{user.email}</p>
+          <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">{user.email}</p>
         </div>
 
         <button
           type="button"
           onClick={() => void signOutUser()}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-black/15 dark:border-white/15 text-xs font-semibold hover:border-[#FACC15] self-start"
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-xs font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition self-start"
         >
           <LogOut className="w-4 h-4" />
           <span>Sign Out</span>
@@ -301,6 +322,8 @@ export const AdminDashboardPage: React.FC = () => {
       <nav className="flex flex-wrap gap-2" aria-label="Admin sections">
         {[
           { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+          { id: 'marketplace', label: 'Track Market', icon: Store },
+          { id: 'community', label: 'Community', icon: MessageSquareText },
           { id: 'catalogue', label: `Catalogue (${tracks.length})`, icon: Disc3 },
           { id: 'bookings', label: `Bookings (${bookings.length})`, icon: CalendarCheck },
           { id: 'services', label: 'Services & Portfolio', icon: Sparkles },
@@ -314,10 +337,10 @@ export const AdminDashboardPage: React.FC = () => {
               key={tab.id}
               type="button"
               onClick={() => setActiveTab(tab.id as AdminTab)}
-              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
+              className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold transition whitespace-nowrap min-h-[40px] ${
                 active
-                  ? 'bg-[#FACC15] text-[#101010]'
-                  : 'bg-white dark:bg-[#181818] border border-black/10 dark:border-white/10 hover:border-[#FACC15]'
+                  ? 'fluent-btn-primary'
+                  : 'fluent-card text-[#475569] dark:text-slate-300 hover:border-[#0078D4] dark:hover:border-[#50B0F0]'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -339,12 +362,11 @@ export const AdminDashboardPage: React.FC = () => {
               { label: 'Pending Bookings', value: pendingBookings },
               { label: 'Approved Projects', value: approvedBookings },
             ].map((kpi) => (
-              <div
-                key={kpi.label}
-                className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-5"
-              >
-                <span className="block text-xs text-[#777777] mb-1">{kpi.label}</span>
-                <span className="font-mono font-bold text-2xl tabular-nums">
+              <div key={kpi.label} className="fluent-card rounded-2xl p-5">
+                <span className="block text-xs text-[#64748B] dark:text-slate-400 mb-1">
+                  {kpi.label}
+                </span>
+                <span className="font-mono font-bold text-2xl tabular-nums text-[#1A1A1A] dark:text-[#F5F5F5]">
                   {loadingAdminData ? '—' : kpi.value}
                 </span>
               </div>
@@ -352,19 +374,21 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
 
           {/* Database Bootstrap Helper */}
-          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6 space-y-4">
+          <div className="fluent-card rounded-2xl p-6 space-y-4">
             <div className="flex items-start gap-3">
-              <Database className="w-5 h-5 text-[#CA8A04] dark:text-[#FACC15] shrink-0 mt-0.5" />
+              <Database className="w-5 h-5 text-[#0078D4] dark:text-[#50B0F0] shrink-0 mt-0.5" />
               <div>
-                <h2 className="font-display font-bold text-lg">Firestore Collection Sync</h2>
-                <p className="text-xs text-[#4A4A48] dark:text-neutral-400">
+                <h2 className="font-display font-bold text-lg text-[#1A1A1A] dark:text-[#F5F5F5]">
+                  Firestore Collection Sync
+                </h2>
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
                   Sync the 8 Sound Universe categories, 16 studio services, and Sound Lab A/B demo into Firestore so you can customize them directly from the dashboard.
                 </p>
               </div>
             </div>
 
             {seedMessage && (
-              <p className="text-xs font-medium text-[#CA8A04] dark:text-[#FACC15]">
+              <p className="text-xs font-medium text-[#0F6CBD] dark:text-[#50B0F0]">
                 {seedMessage}
               </p>
             )}
@@ -374,7 +398,7 @@ export const AdminDashboardPage: React.FC = () => {
                 type="button"
                 disabled={seeding}
                 onClick={() => void seedInitialFirestoreData(false)}
-                className="px-4 py-2.5 rounded-xl bg-[#FACC15] text-[#101010] text-xs font-bold hover:bg-[#EAB308]"
+                className="fluent-btn-primary px-4 py-2.5 rounded-xl text-xs font-semibold disabled:opacity-60"
               >
                 {seeding ? 'Syncing...' : 'Sync Categories & 16 Services'}
               </button>
@@ -382,7 +406,7 @@ export const AdminDashboardPage: React.FC = () => {
                 type="button"
                 disabled={seeding}
                 onClick={() => void seedInitialFirestoreData(true)}
-                className="px-4 py-2.5 rounded-xl border border-black/15 dark:border-white/15 text-xs font-semibold hover:border-[#FACC15]"
+                className="px-4 py-2.5 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-xs font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
               >
                 Sync + Include Sample Audio Previews
               </button>
@@ -391,21 +415,27 @@ export const AdminDashboardPage: React.FC = () => {
 
           {/* Recent Submissions & Recently Published */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6">
-              <h3 className="font-display font-bold text-base mb-4">Recent Booking Submissions</h3>
+            <div className="fluent-card rounded-2xl p-6">
+              <h3 className="font-display font-bold text-base text-[#1A1A1A] dark:text-[#F5F5F5] mb-4">
+                Recent Booking Submissions
+              </h3>
               {bookings.length === 0 ? (
-                <p className="text-xs text-[#777777]">No booking requests received yet.</p>
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
+                  No booking requests received yet.
+                </p>
               ) : (
-                <ul className="divide-y divide-black/10 dark:divide-white/10 text-xs">
+                <ul className="divide-y divide-slate-900/10 dark:divide-white/10 text-xs">
                   {bookings.slice(0, 5).map((b) => (
                     <li key={b.id} className="py-3 flex items-center justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="font-semibold truncate">{b.projectTitle}</p>
-                        <p className="text-[#777777] truncate">
+                        <p className="font-semibold truncate text-[#1A1A1A] dark:text-[#F5F5F5]">
+                          {b.projectTitle}
+                        </p>
+                        <p className="text-[#64748B] dark:text-slate-400 truncate">
                           {b.referenceCode} · {b.clientName}
                         </p>
                       </div>
-                      <span className="font-mono uppercase text-[11px] text-[#CA8A04] dark:text-[#FACC15] shrink-0">
+                      <span className="font-mono uppercase text-[11px] text-[#0078D4] dark:text-[#50B0F0] shrink-0">
                         {b.status.replace('_', ' ')}
                       </span>
                     </li>
@@ -414,24 +444,30 @@ export const AdminDashboardPage: React.FC = () => {
               )}
             </div>
 
-            <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6">
-              <h3 className="font-display font-bold text-base mb-4">Recently Published Tracks</h3>
+            <div className="fluent-card rounded-2xl p-6">
+              <h3 className="font-display font-bold text-base text-[#1A1A1A] dark:text-[#F5F5F5] mb-4">
+                Recently Published Tracks
+              </h3>
               {tracks.filter((t) => t.isPublished).length === 0 ? (
-                <p className="text-xs text-[#777777]">No published tracks in Firestore yet.</p>
+                <p className="text-xs text-[#64748B] dark:text-slate-400">
+                  No published tracks in Firestore yet.
+                </p>
               ) : (
-                <ul className="divide-y divide-black/10 dark:divide-white/10 text-xs">
+                <ul className="divide-y divide-slate-900/10 dark:divide-white/10 text-xs">
                   {tracks
                     .filter((t) => t.isPublished)
                     .slice(0, 5)
                     .map((t) => (
                       <li key={t.id} className="py-3 flex items-center justify-between gap-3">
                         <div className="min-w-0">
-                          <p className="font-semibold truncate">{t.title}</p>
-                          <p className="text-[#777777] truncate">
+                          <p className="font-semibold truncate text-[#1A1A1A] dark:text-[#F5F5F5]">
+                            {t.title}
+                          </p>
+                          <p className="text-[#64748B] dark:text-slate-400 truncate">
                             {t.category} · {t.genre}
                           </p>
                         </div>
-                        <span className="font-mono tabular-nums text-[#777777] shrink-0">
+                        <span className="font-mono tabular-nums text-[#64748B] dark:text-slate-400 shrink-0">
                           {t.bpm} BPM
                         </span>
                       </li>
@@ -442,6 +478,10 @@ export const AdminDashboardPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {activeTab === 'marketplace' && <AdminMarketplaceTab />}
+
+      {activeTab === 'community' && <AdminCommunityTab />}
 
       {activeTab === 'catalogue' && (
         <AdminCatalogueTab tracks={tracks} onReload={reloadAll} />
@@ -460,29 +500,33 @@ export const AdminDashboardPage: React.FC = () => {
       )}
 
       {activeTab === 'enquiries' && (
-        <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6 space-y-4">
-          <h2 className="font-display font-bold text-xl">Licensing Enquiries</h2>
+        <div className="fluent-card rounded-2xl p-6 space-y-4">
+          <h2 className="font-display font-bold text-xl text-[#1A1A1A] dark:text-[#F5F5F5]">
+            Licensing Enquiries
+          </h2>
           {enquiries.length === 0 ? (
-            <p className="text-sm text-[#777777]">No licensing enquiries submitted yet.</p>
+            <p className="text-sm text-[#64748B] dark:text-slate-400">
+              No licensing enquiries submitted yet.
+            </p>
           ) : (
-            <div className="divide-y divide-black/10 dark:divide-white/10">
+            <div className="divide-y divide-slate-900/10 dark:divide-white/10">
               {enquiries.map((enq) => (
                 <div
                   key={enq.id}
                   className="py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                 >
                   <div className="space-y-1 text-xs">
-                    <p className="font-bold text-sm">
+                    <p className="font-bold text-sm text-[#1A1A1A] dark:text-[#F5F5F5]">
                       {enq.trackTitle} ·{' '}
-                      <span className="text-[#CA8A04] dark:text-[#FACC15]">
+                      <span className="text-[#0078D4] dark:text-[#50B0F0]">
                         {enq.licenceType}
                       </span>
                     </p>
-                    <p>
+                    <p className="text-[#475569] dark:text-slate-300">
                       {enq.inquirerName} ({enq.inquirerEmail})
                       {enq.companyOrProject ? ` — ${enq.companyOrProject}` : ''}
                     </p>
-                    <p className="text-[#4A4A48] dark:text-neutral-400">{enq.usageNotes}</p>
+                    <p className="text-[#64748B] dark:text-slate-400">{enq.usageNotes}</p>
                   </div>
                   <select
                     value={enq.status}
@@ -496,7 +540,7 @@ export const AdminDashboardPage: React.FC = () => {
                         handleFirestoreError(err, OperationType.UPDATE, `licensingEnquiries/${enq.id}`);
                       }
                     }}
-                    className="px-3 py-2 rounded-lg text-xs bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 self-start"
+                    className="px-3 py-2 rounded-xl text-xs bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none self-start"
                   >
                     <option value="pending">Pending</option>
                     <option value="reviewed">Reviewed</option>

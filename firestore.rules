@@ -40,6 +40,34 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
+    function isActiveUserRecord() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status != 'suspended';
+    }
+
+    function isApprovedProducer() {
+      return isVerifiedUser()
+        && isActiveUserRecord()
+        && exists(/databases/$(database)/documents/producerProfiles/$(request.auth.uid))
+        && get(/databases/$(database)/documents/producerProfiles/$(request.auth.uid)).data.status == 'approved';
+    }
+
+    function isCommunityModerator() {
+      return isAdmin() || (
+        isVerifiedUser()
+        && isActiveUserRecord()
+        && exists(/databases/$(database)/documents/communityModerators/$(request.auth.uid))
+      );
+    }
+
+    function isActiveCommunityMember() {
+      return isActiveUserRecord()
+        && (
+          !exists(/databases/$(database)/documents/communityMemberProfiles/$(request.auth.uid)) ||
+          get(/databases/$(database)/documents/communityMemberProfiles/$(request.auth.uid)).data.communityStatus == 'active'
+        );
+    }
+
     function isValidString(val, minLen, maxLen) {
       return val is string && val.size() >= minLen && val.size() <= maxLen;
     }
@@ -48,14 +76,33 @@ service cloud.firestore {
       return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
     }
 
+    function isValidOptionalNumber(data, key, minVal, maxVal) {
+      return !(key in data) || (data[key] is number && data[key] >= minVal && data[key] <= maxVal);
+    }
+
+    function isValidOptionalBool(data, key) {
+      return !(key in data) || (data[key] is bool);
+    }
+
     // 1. Users Collection (Non-PII Role & Profile)
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll(['uid', 'displayName', 'role', 'status', 'createdAt', 'updatedAt'])
-        && data.keys().hasOnly(['uid', 'displayName', 'role', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'role', 'roles', 'requestedAccountType',
+          'producerStatus', 'status', 'createdAt', 'updatedAt'
+        ])
         && data.uid == userId
         && isValidId(data.uid)
         && isValidString(data.displayName, 1, 120)
-        && data.role in ['super_admin', 'admin', 'studio_manager', 'artist', 'client']
+        && data.role in ['super_admin', 'admin', 'studio_manager', 'producer', 'artist', 'client']
+        && (!( 'roles' in data ) || (
+          data.roles is list
+          && data.roles.size() >= 1
+          && data.roles.size() <= 5
+          && data.roles[0] is string
+        ))
+        && (!( 'requestedAccountType' in data ) || data.requestedAccountType in ['artist', 'producer'])
+        && (!( 'producerStatus' in data ) || data.producerStatus in ['none', 'pending', 'approved', 'suspended', 'rejected'])
         && data.status in ['active', 'suspended']
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
@@ -71,7 +118,13 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && (
           isAdmin() ||
-          (isOwner(userId) && incoming().role == 'client' && incoming().status == 'active')
+          (
+            isOwner(userId)
+            && incoming().role == 'artist'
+            && (!('roles' in incoming()) || incoming().roles.hasOnly(['artist']))
+            && (!('producerStatus' in incoming()) || incoming().producerStatus in ['none', 'pending'])
+            && incoming().status == 'active'
+          )
         );
       allow update: if isValidId(userId)
         && isVerifiedUser()
@@ -82,8 +135,11 @@ service cloud.firestore {
           isAdmin() ||
           (
             isOwner(userId)
-            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+            && existing().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'requestedAccountType', 'producerStatus', 'updatedAt'])
             && incoming().role == existing().role
+            && (!('roles' in incoming()) || (!('roles' in existing()) && incoming().roles.hasOnly(['artist'])) || incoming().roles == existing().roles)
+            && (!('producerStatus' in incoming()) || incoming().producerStatus in ['none', 'pending'] || (('producerStatus' in existing()) && incoming().producerStatus == existing().producerStatus))
             && incoming().status == existing().status
           )
         );
@@ -110,7 +166,910 @@ service cloud.firestore {
       allow delete: if isValidId(adminId) && isAdmin();
     }
 
-    // 3. Catalogue Collection
+    // 3. Producer Profiles (Public Multi-Vendor Storefronts)
+    function isValidProducerProfile(data, producerUid) {
+      return data.keys().hasAll([
+          'producerUid', 'stageName', 'slug', 'bio', 'genres', 'status',
+          'isFeatured', 'verifiedBadge', 'totalSalesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'producerUid', 'stageName', 'slug', 'bio', 'country', 'city',
+          'genres', 'avatarUrl', 'bannerUrl', 'socialLinks', 'status',
+          'isFeatured', 'verifiedBadge', 'totalSalesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.producerUid == producerUid
+        && isValidId(data.producerUid)
+        && isValidString(data.stageName, 2, 100)
+        && isValidString(data.slug, 2, 100)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && isValidString(data.bio, 0, 1200)
+        && isValidOptionalString(data, 'country', 80)
+        && isValidOptionalString(data, 'city', 80)
+        && data.genres is list && data.genres.size() <= 10
+        && (data.genres.size() == 0 || data.genres[0] is string)
+        && isValidOptionalString(data, 'avatarUrl', 500)
+        && isValidOptionalString(data, 'bannerUrl', 500)
+        && (!( 'socialLinks' in data ) || (
+          data.socialLinks is map
+          && data.socialLinks.keys().hasOnly(['instagram', 'youtube', 'spotify', 'website'])
+        ))
+        && data.status in ['pending', 'approved', 'suspended', 'rejected']
+        && data.isFeatured is bool
+        && data.verifiedBadge is bool
+        && data.totalSalesCount is number && data.totalSalesCount >= 0 && data.totalSalesCount <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /producerProfiles/{producerUid} {
+      allow get: if isValidId(producerUid) && (
+        existing().status == 'approved' || isOwner(producerUid) || isAdmin()
+      );
+      allow list: if existing().status == 'approved' || (isSignedIn() && existing().producerUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(producerUid)
+        && isVerifiedUser()
+        && isValidProducerProfile(incoming(), producerUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(producerUid)
+            && incoming().status == 'pending'
+            && incoming().isFeatured == false
+            && incoming().verifiedBadge == false
+            && incoming().totalSalesCount == 0
+          )
+        );
+      allow update: if isValidId(producerUid)
+        && isVerifiedUser()
+        && isValidProducerProfile(incoming(), producerUid)
+        && incoming().producerUid == existing().producerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(producerUid)
+            && existing().status != 'suspended'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'stageName', 'slug', 'bio', 'country', 'city', 'genres',
+              'avatarUrl', 'bannerUrl', 'socialLinks', 'updatedAt'
+            ])
+            && incoming().status == existing().status
+            && incoming().isFeatured == existing().isFeatured
+            && incoming().verifiedBadge == existing().verifiedBadge
+            && incoming().totalSalesCount == existing().totalSalesCount
+          ) ||
+          (
+            // Checkout batch totalSalesCount increment for producer storefront
+            incoming().diff(existing()).affectedKeys().hasOnly(['totalSalesCount', 'updatedAt'])
+            && incoming().totalSalesCount > existing().totalSalesCount
+            && incoming().totalSalesCount <= existing().totalSalesCount + 50
+          )
+        );
+      allow delete: if isValidId(producerUid) && isAdmin();
+    }
+
+    // 4. Artist Profiles (Private Buyer PII Isolated)
+    function isValidArtistProfile(data, artistUid) {
+      return data.keys().hasAll(['artistUid', 'artistName', 'email', 'preferredGenres', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['artistUid', 'artistName', 'email', 'preferredGenres', 'bio', 'country', 'createdAt', 'updatedAt'])
+        && data.artistUid == artistUid
+        && isValidId(data.artistUid)
+        && isValidString(data.artistName, 2, 120)
+        && isValidString(data.email, 3, 254)
+        && data.preferredGenres is list && data.preferredGenres.size() <= 12
+        && (data.preferredGenres.size() == 0 || data.preferredGenres[0] is string)
+        && isValidOptionalString(data, 'bio', 800)
+        && isValidOptionalString(data, 'country', 80)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /artistProfiles/{artistUid} {
+      allow get: if isValidId(artistUid) && (isOwner(artistUid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(artistUid)
+        && isVerifiedUser()
+        && isValidArtistProfile(incoming(), artistUid)
+        && (isOwner(artistUid) || isAdmin())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(artistUid)
+        && isVerifiedUser()
+        && isValidArtistProfile(incoming(), artistUid)
+        && incoming().artistUid == existing().artistUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isOwner(artistUid) && incoming().diff(existing()).affectedKeys().hasOnly([
+            'artistName', 'email', 'preferredGenres', 'bio', 'country', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(artistUid) && isAdmin();
+    }
+
+    // 5. Producer Applications (Seller Onboarding Queue)
+    function isValidProducerApplication(data) {
+      return data.keys().hasAll([
+          'applicantUid', 'applicantEmail', 'stageName', 'primaryGenres',
+          'bio', 'status', 'reviewNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'applicantUid', 'applicantEmail', 'stageName', 'primaryGenres',
+          'portfolioLink', 'dawSetup', 'bio', 'status', 'reviewNotes',
+          'reviewedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.applicantUid)
+        && isValidString(data.applicantEmail, 3, 254)
+        && isValidString(data.stageName, 2, 100)
+        && isValidString(data.primaryGenres, 2, 200)
+        && isValidOptionalString(data, 'portfolioLink', 400)
+        && isValidOptionalString(data, 'dawSetup', 200)
+        && isValidString(data.bio, 10, 1500)
+        && data.status in ['pending', 'approved', 'rejected', 'suspended']
+        && isValidString(data.reviewNotes, 0, 1000)
+        && isValidOptionalString(data, 'reviewedBy', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /producerApplications/{applicationId} {
+      allow get: if isValidId(applicationId) && (
+        (isSignedIn() && existing().applicantUid == request.auth.uid) || isAdmin()
+      );
+      allow list: if (isSignedIn() && existing().applicantUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(applicationId)
+        && isVerifiedUser()
+        && isValidProducerApplication(incoming())
+        && incoming().applicantUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().reviewNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(applicationId)
+        && isVerifiedUser()
+        && isValidProducerApplication(incoming())
+        && incoming().applicantUid == existing().applicantUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().applicantUid == request.auth.uid
+            && existing().status in ['pending', 'rejected']
+            && incoming().status == 'pending'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'stageName', 'primaryGenres', 'portfolioLink', 'dawSetup', 'bio', 'status', 'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isValidId(applicationId) && isAdmin();
+    }
+
+    // 6. Marketplace Products (Multi-Vendor Beats & Instrumentals)
+    function isValidMarketplaceProduct(data) {
+      return data.keys().hasAll([
+          'producerUid', 'producerName', 'producerSlug', 'title', 'description',
+          'category', 'genre', 'bpm', 'musicalKey', 'mood', 'duration',
+          'durationSeconds', 'previewAudioUrl', 'masterFileKey', 'masterFormat',
+          'currency', 'basePriceCents', 'licenceOptions', 'exclusiveSold',
+          'isExclusiveAvailable', 'status', 'isPublished', 'isFeatured',
+          'salesCount', 'playsCount', 'favouritesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'producerUid', 'producerName', 'producerSlug', 'title', 'description',
+          'category', 'genre', 'bpm', 'musicalKey', 'mood', 'instrumentation',
+          'duration', 'durationSeconds', 'artworkUrl', 'previewAudioUrl',
+          'masterFileKey', 'masterFormat', 'masterFileSizeMb', 'currency',
+          'basePriceCents', 'licenceOptions', 'exclusiveSold',
+          'isExclusiveAvailable', 'status', 'moderationNotes', 'isPublished',
+          'isFeatured', 'salesCount', 'playsCount', 'favouritesCount',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.producerUid)
+        && isValidString(data.producerName, 2, 100)
+        && isValidString(data.producerSlug, 2, 100)
+        && data.producerSlug.matches('^[a-z0-9\\-]+$')
+        && isValidString(data.title, 2, 140)
+        && isValidString(data.description, 0, 2000)
+        && isValidString(data.category, 2, 80)
+        && isValidString(data.genre, 1, 80)
+        && data.bpm is number && data.bpm >= 30 && data.bpm <= 320
+        && isValidString(data.musicalKey, 1, 32)
+        && isValidString(data.mood, 1, 64)
+        && isValidOptionalString(data, 'instrumentation', 300)
+        && isValidString(data.duration, 1, 16)
+        && data.durationSeconds is number && data.durationSeconds >= 1 && data.durationSeconds <= 7200
+        && isValidOptionalString(data, 'artworkUrl', 500)
+        && isValidString(data.previewAudioUrl, 1, 500)
+        && isValidString(data.masterFileKey, 1, 300)
+        && data.masterFormat in ['MP3', 'WAV', 'WAV + MP3', 'WAV + Stems']
+        && isValidOptionalNumber(data, 'masterFileSizeMb', 0, 2048)
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.basePriceCents is number && data.basePriceCents >= 100 && data.basePriceCents <= 100000000
+        && data.licenceOptions is list && data.licenceOptions.size() >= 1 && data.licenceOptions.size() <= 8
+        && data.licenceOptions[0] is map
+        && data.exclusiveSold is bool
+        && data.isExclusiveAvailable is bool
+        && data.status in ['draft', 'pending_review', 'approved', 'rejected', 'unpublished', 'suspended']
+        && isValidOptionalString(data, 'moderationNotes', 1000)
+        && data.isPublished is bool
+        && data.isFeatured is bool
+        && data.salesCount is number && data.salesCount >= 0 && data.salesCount <= 10000000
+        && data.playsCount is number && data.playsCount >= 0 && data.playsCount <= 100000000
+        && data.favouritesCount is number && data.favouritesCount >= 0 && data.favouritesCount <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /marketplaceProducts/{productId} {
+      allow get: if isValidId(productId) && (
+        (existing().isPublished == true && existing().status == 'approved') ||
+        (isSignedIn() && existing().producerUid == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if (existing().isPublished == true && existing().status == 'approved')
+        || (isSignedIn() && existing().producerUid == request.auth.uid)
+        || isAdmin();
+      allow create: if isValidId(productId)
+        && isVerifiedUser()
+        && isValidMarketplaceProduct(incoming())
+        && incoming().exclusiveSold == false
+        && incoming().salesCount == 0
+        && incoming().playsCount == 0
+        && incoming().favouritesCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isApprovedProducer()
+            && incoming().producerUid == request.auth.uid
+            && incoming().isFeatured == false
+            && incoming().status in ['draft', 'pending_review']
+            && incoming().isPublished == false
+          )
+        );
+      allow update: if isValidId(productId)
+        && isVerifiedUser()
+        && isValidMarketplaceProduct(incoming())
+        && incoming().producerUid == existing().producerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            // Approved producer managing own beat metadata, files, pricing, or publish toggle
+            isApprovedProducer()
+            && existing().producerUid == request.auth.uid
+            && existing().status != 'suspended'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'producerName', 'producerSlug', 'title', 'description', 'category',
+              'genre', 'bpm', 'musicalKey', 'mood', 'instrumentation',
+              'duration', 'durationSeconds', 'artworkUrl', 'previewAudioUrl',
+              'masterFileKey', 'masterFormat', 'masterFileSizeMb', 'currency',
+              'basePriceCents', 'licenceOptions', 'isExclusiveAvailable',
+              'status', 'isPublished', 'updatedAt'
+            ])
+            && incoming().exclusiveSold == existing().exclusiveSold
+            && incoming().isFeatured == existing().isFeatured
+            && incoming().salesCount == existing().salesCount
+            && incoming().playsCount == existing().playsCount
+            && incoming().favouritesCount == existing().favouritesCount
+            && (
+              (existing().status == 'approved' && incoming().status in ['approved', 'unpublished', 'draft']) ||
+              (existing().status == 'unpublished' && incoming().status in ['approved', 'unpublished', 'draft']) ||
+              (existing().status in ['draft', 'pending_review', 'rejected'] && incoming().status in ['draft', 'pending_review'] && incoming().isPublished == false)
+            )
+          ) ||
+          (
+            // Atomic checkout update for salesCount and exclusive locking
+            incoming().diff(existing()).affectedKeys().hasOnly(['salesCount', 'exclusiveSold', 'isExclusiveAvailable', 'updatedAt'])
+            && incoming().salesCount == existing().salesCount + 1
+            && (incoming().exclusiveSold == existing().exclusiveSold || (existing().exclusiveSold == false && incoming().exclusiveSold == true && incoming().isExclusiveAvailable == false))
+          ) ||
+          (
+            // Authenticated engagement counter update
+            incoming().diff(existing()).affectedKeys().hasOnly(['playsCount', 'updatedAt'])
+            && incoming().playsCount == existing().playsCount + 1
+          ) ||
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['favouritesCount', 'updatedAt'])
+            && (incoming().favouritesCount == existing().favouritesCount + 1 || incoming().favouritesCount + 1 == existing().favouritesCount)
+          )
+        );
+      allow delete: if isValidId(productId) && (
+        isAdmin() ||
+        (isApprovedProducer() && existing().producerUid == request.auth.uid && existing().salesCount == 0)
+      );
+    }
+
+    // 7. Product Categories (Marketplace Genres, Moods & Collections)
+    function isValidProductCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'kind', 'description', 'order', 'isActive', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'kind', 'description', 'order', 'isActive', 'updatedAt'])
+        && isValidString(data.name, 1, 80)
+        && isValidString(data.slug, 1, 80)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.kind in ['genre', 'mood', 'collection']
+        && isValidString(data.description, 0, 300)
+        && data.order is number && data.order >= 0 && data.order <= 500
+        && data.isActive is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /productCategories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isValidId(categoryId) && isAdmin() && isValidProductCategory(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId) && isAdmin() && isValidProductCategory(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // 8. Product Licences (Admin-Configurable Default Templates)
+    function isValidProductLicence(data) {
+      return data.keys().hasAll([
+          'name', 'slug', 'defaultPriceCents', 'currency', 'isExclusive',
+          'includedFormats', 'streamLimit', 'distributionLimit', 'usageTerms',
+          'isActive', 'order', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'slug', 'defaultPriceCents', 'currency', 'isExclusive',
+          'includedFormats', 'streamLimit', 'distributionLimit', 'usageTerms',
+          'isActive', 'order', 'updatedAt'
+        ])
+        && isValidString(data.name, 2, 80)
+        && isValidString(data.slug, 2, 80)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.defaultPriceCents is number && data.defaultPriceCents >= 100 && data.defaultPriceCents <= 100000000
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.isExclusive is bool
+        && isValidString(data.includedFormats, 2, 120)
+        && isValidString(data.streamLimit, 1, 80)
+        && isValidString(data.distributionLimit, 1, 80)
+        && isValidString(data.usageTerms, 10, 2000)
+        && data.isActive is bool
+        && data.order is number && data.order >= 0 && data.order <= 100
+        && data.updatedAt is timestamp;
+    }
+
+    match /productLicences/{licenceId} {
+      allow get: if isValidId(licenceId) && (existing().isActive == true || isAdmin());
+      allow list: if existing().isActive == true || isAdmin();
+      allow create: if isValidId(licenceId) && isAdmin() && isValidProductLicence(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isValidId(licenceId) && isAdmin() && isValidProductLicence(incoming()) && incoming().updatedAt == request.time;
+      allow delete: if isValidId(licenceId) && isAdmin();
+    }
+
+    // 9. Shopping Carts
+    function isValidShoppingCart(data, userId) {
+      return data.keys().hasAll(['userUid', 'items', 'updatedAt'])
+        && data.keys().hasOnly(['userUid', 'items', 'updatedAt'])
+        && data.userUid == userId
+        && isValidId(data.userUid)
+        && data.items is list && data.items.size() <= 50
+        && (data.items.size() == 0 || data.items[0] is map)
+        && data.updatedAt is timestamp;
+    }
+
+    match /shoppingCarts/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if (isSignedIn() && existing().userUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidShoppingCart(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidShoppingCart(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // 10. Orders Collection (Strict PII & Payment Verification)
+    function isValidMarketplaceOrder(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'buyerUid', 'buyerName', 'buyerEmail', 'currency',
+          'subtotalCents', 'platformCommissionCents', 'commissionRatePercent',
+          'paymentMethod', 'paymentMode', 'paymentStatus',
+          'paymentReceiptSignature', 'itemCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'buyerUid', 'buyerName', 'buyerEmail', 'currency',
+          'subtotalCents', 'platformCommissionCents', 'commissionRatePercent',
+          'paymentMethod', 'paymentMode', 'paymentStatus',
+          'paymentReceiptSignature', 'itemCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidString(data.orderNumber, 4, 40)
+        && data.orderNumber.matches('^[A-Z0-9\\-]+$')
+        && isValidId(data.buyerUid)
+        && isValidString(data.buyerName, 1, 120)
+        && isValidString(data.buyerEmail, 3, 254)
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.subtotalCents is number && data.subtotalCents >= 100 && data.subtotalCents <= 500000000
+        && data.platformCommissionCents is number && data.platformCommissionCents >= 0 && data.platformCommissionCents <= data.subtotalCents
+        && data.commissionRatePercent is number && data.commissionRatePercent >= 0 && data.commissionRatePercent <= 90
+        && data.paymentMethod in ['paystack', 'stripe', 'test_verification']
+        && data.paymentMode in ['live_verified', 'sandbox_verified']
+        && data.paymentStatus in ['pending', 'verified', 'refunded', 'disputed', 'failed']
+        && isValidString(data.paymentReceiptSignature, 16, 256)
+        && data.itemCount is number && data.itemCount >= 1 && data.itemCount <= 50
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && (
+        (isSignedIn() && existing().buyerUid == request.auth.uid) || isAdmin()
+      );
+      allow list: if (isSignedIn() && existing().buyerUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(orderId)
+        && isVerifiedUser()
+        && isValidMarketplaceOrder(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().paymentStatus == 'verified'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(orderId)
+        && isVerifiedUser()
+        && isValidMarketplaceOrder(incoming())
+        && incoming().orderNumber == existing().orderNumber
+        && incoming().buyerUid == existing().buyerUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().buyerUid == request.auth.uid
+            && existing().paymentStatus == 'verified'
+            && incoming().paymentStatus == 'disputed'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // 11. Order Items (Buyer & Producer Scoped Line Items)
+    function isValidOrderItem(data) {
+      return data.keys().hasAll([
+          'orderId', 'orderNumber', 'buyerUid', 'buyerDisplayName',
+          'producerUid', 'producerName', 'productId', 'productTitle',
+          'licenceName', 'isExclusive', 'currency', 'priceCents',
+          'commissionCents', 'producerNetCents', 'entitlementSignature',
+          'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'orderNumber', 'buyerUid', 'buyerDisplayName',
+          'producerUid', 'producerName', 'productId', 'productTitle',
+          'licenceName', 'isExclusive', 'usageTerms', 'currency', 'priceCents',
+          'commissionCents', 'producerNetCents', 'entitlementSignature',
+          'status', 'createdAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidString(data.orderNumber, 4, 40)
+        && isValidId(data.buyerUid)
+        && isValidString(data.buyerDisplayName, 1, 120)
+        && isValidId(data.producerUid)
+        && isValidString(data.producerName, 1, 100)
+        && isValidId(data.productId)
+        && isValidString(data.productTitle, 1, 140)
+        && isValidString(data.licenceName, 1, 80)
+        && data.isExclusive is bool
+        && isValidOptionalString(data, 'usageTerms', 2000)
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.priceCents is number && data.priceCents >= 100 && data.priceCents <= 500000000
+        && data.commissionCents is number && data.commissionCents >= 0 && data.commissionCents <= data.priceCents
+        && data.producerNetCents is number && data.producerNetCents >= 0 && data.producerNetCents <= data.priceCents
+        && isValidString(data.entitlementSignature, 16, 256)
+        && data.status in ['completed', 'refunded', 'disputed']
+        && data.createdAt is timestamp;
+    }
+
+    match /orderItems/{itemId} {
+      allow get: if isValidId(itemId) && (
+        (isSignedIn() && (existing().buyerUid == request.auth.uid || existing().producerUid == request.auth.uid)) || isAdmin()
+      );
+      allow list: if (isSignedIn() && (existing().buyerUid == request.auth.uid || existing().producerUid == request.auth.uid)) || isAdmin();
+      allow create: if isValidId(itemId)
+        && isVerifiedUser()
+        && isValidOrderItem(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().status == 'completed'
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(itemId)
+        && isAdmin()
+        && isValidOrderItem(incoming())
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // 12. Payments Collection
+    function isValidPaymentRecord(data) {
+      return data.keys().hasAll([
+          'orderId', 'buyerUid', 'provider', 'providerReference',
+          'currency', 'amountCents', 'status', 'paymentMode',
+          'verificationSignature', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'buyerUid', 'provider', 'providerReference',
+          'currency', 'amountCents', 'status', 'paymentMode',
+          'verificationSignature', 'createdAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidId(data.buyerUid)
+        && data.provider in ['paystack', 'stripe', 'test_verification']
+        && isValidString(data.providerReference, 3, 160)
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.amountCents is number && data.amountCents >= 100 && data.amountCents <= 500000000
+        && data.status in ['verified', 'pending', 'refunded', 'failed']
+        && data.paymentMode in ['live_verified', 'sandbox_verified']
+        && isValidString(data.verificationSignature, 16, 256)
+        && data.createdAt is timestamp;
+    }
+
+    match /payments/{paymentId} {
+      allow get: if isValidId(paymentId) && ((isSignedIn() && existing().buyerUid == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().buyerUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(paymentId)
+        && isVerifiedUser()
+        && isValidPaymentRecord(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().status == 'verified'
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(paymentId) && isAdmin() && isValidPaymentRecord(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(paymentId) && isAdmin();
+    }
+
+    // 13. Platform Commissions Ledger (Admin Read/Update Only)
+    function isValidPlatformCommission(data) {
+      return data.keys().hasAll([
+          'orderId', 'orderItemId', 'buyerUid', 'producerUid',
+          'grossCents', 'commissionRatePercent', 'commissionCents',
+          'currency', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'orderItemId', 'buyerUid', 'producerUid',
+          'grossCents', 'commissionRatePercent', 'commissionCents',
+          'currency', 'status', 'createdAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidId(data.orderItemId)
+        && isValidId(data.buyerUid)
+        && isValidId(data.producerUid)
+        && data.grossCents is number && data.grossCents >= 100
+        && data.commissionRatePercent is number && data.commissionRatePercent >= 0 && data.commissionRatePercent <= 90
+        && data.commissionCents is number && data.commissionCents >= 0 && data.commissionCents <= data.grossCents
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.status in ['recorded', 'refunded']
+        && data.createdAt is timestamp;
+    }
+
+    match /platformCommissions/{commissionId} {
+      allow get: if isValidId(commissionId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(commissionId)
+        && isVerifiedUser()
+        && isValidPlatformCommission(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().status == 'recorded'
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(commissionId) && isAdmin() && isValidPlatformCommission(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(commissionId) && isAdmin();
+    }
+
+    // 14. Producer Earnings Ledger (Producer & Admin Scoped)
+    function isValidProducerEarning(data) {
+      return data.keys().hasAll([
+          'orderId', 'orderItemId', 'buyerUid', 'producerUid', 'productId',
+          'productTitle', 'grossCents', 'commissionCents', 'netCents',
+          'currency', 'payoutStatus', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'orderItemId', 'buyerUid', 'producerUid', 'productId',
+          'productTitle', 'grossCents', 'commissionCents', 'netCents',
+          'currency', 'payoutStatus', 'createdAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidId(data.orderItemId)
+        && isValidId(data.buyerUid)
+        && isValidId(data.producerUid)
+        && isValidId(data.productId)
+        && isValidString(data.productTitle, 1, 140)
+        && data.grossCents is number && data.grossCents >= 100
+        && data.commissionCents is number && data.commissionCents >= 0 && data.commissionCents <= data.grossCents
+        && data.netCents is number && data.netCents >= 0 && data.netCents <= data.grossCents
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && data.payoutStatus in ['held_pending_settlement', 'available', 'paid_out', 'refunded']
+        && data.createdAt is timestamp;
+    }
+
+    match /producerEarnings/{earningId} {
+      allow get: if isValidId(earningId) && ((isSignedIn() && existing().producerUid == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().producerUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(earningId)
+        && isVerifiedUser()
+        && isValidProducerEarning(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().payoutStatus == 'held_pending_settlement'
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(earningId) && isAdmin() && isValidProducerEarning(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(earningId) && isAdmin();
+    }
+
+    // 15. Payout Records (Admin Created Manual Payout Statements)
+    function isValidPayoutRecord(data) {
+      return data.keys().hasAll([
+          'producerUid', 'producerName', 'amountCents', 'currency',
+          'reference', 'method', 'status', 'recordedBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'producerUid', 'producerName', 'amountCents', 'currency',
+          'reference', 'method', 'status', 'notes', 'recordedBy', 'createdAt'
+        ])
+        && isValidId(data.producerUid)
+        && isValidString(data.producerName, 1, 100)
+        && data.amountCents is number && data.amountCents >= 100 && data.amountCents <= 500000000
+        && data.currency in ['USD', 'NGN', 'GBP', 'EUR']
+        && isValidString(data.reference, 2, 120)
+        && isValidString(data.method, 2, 80)
+        && data.status in ['recorded', 'completed', 'cancelled']
+        && isValidOptionalString(data, 'notes', 500)
+        && isValidId(data.recordedBy)
+        && data.createdAt is timestamp;
+    }
+
+    match /payoutRecords/{payoutId} {
+      allow get: if isValidId(payoutId) && ((isSignedIn() && existing().producerUid == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().producerUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(payoutId) && isAdmin() && isValidPayoutRecord(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(payoutId) && isAdmin() && isValidPayoutRecord(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(payoutId) && isAdmin();
+    }
+
+    // 16. Download Entitlements
+    function isValidDownloadEntitlement(data) {
+      return data.keys().hasAll([
+          'orderId', 'orderItemId', 'buyerUid', 'producerUid', 'producerName',
+          'productId', 'productTitle', 'masterFileKey', 'masterFormat',
+          'licenceName', 'isExclusive', 'entitlementSignature', 'downloadCount',
+          'revoked', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'orderItemId', 'buyerUid', 'producerUid', 'producerName',
+          'productId', 'productTitle', 'artworkUrl', 'masterFileKey',
+          'masterFormat', 'licenceName', 'isExclusive', 'usageTerms',
+          'entitlementSignature', 'downloadCount', 'revoked',
+          'lastDownloadedAt', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidId(data.orderItemId)
+        && isValidId(data.buyerUid)
+        && isValidId(data.producerUid)
+        && isValidString(data.producerName, 1, 100)
+        && isValidId(data.productId)
+        && isValidString(data.productTitle, 1, 140)
+        && isValidOptionalString(data, 'artworkUrl', 500)
+        && isValidString(data.masterFileKey, 1, 300)
+        && isValidString(data.masterFormat, 1, 40)
+        && isValidString(data.licenceName, 1, 80)
+        && data.isExclusive is bool
+        && isValidOptionalString(data, 'usageTerms', 2000)
+        && isValidString(data.entitlementSignature, 16, 256)
+        && data.downloadCount is number && data.downloadCount >= 0 && data.downloadCount <= 100000
+        && data.revoked is bool
+        && (!( 'lastDownloadedAt' in data ) || data.lastDownloadedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /downloads/{downloadId} {
+      allow get: if isValidId(downloadId) && (
+        (isSignedIn() && (existing().buyerUid == request.auth.uid || existing().producerUid == request.auth.uid)) || isAdmin()
+      );
+      allow list: if (isSignedIn() && (existing().buyerUid == request.auth.uid || existing().producerUid == request.auth.uid)) || isAdmin();
+      allow create: if isValidId(downloadId)
+        && isVerifiedUser()
+        && isValidDownloadEntitlement(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().downloadCount == 0
+        && incoming().revoked == false
+        && existsAfter(/databases/$(database)/documents/orders/$(incoming().orderId))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(downloadId)
+        && isVerifiedUser()
+        && isValidDownloadEntitlement(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            existing().buyerUid == request.auth.uid
+            && existing().revoked == false
+            && incoming().diff(existing()).affectedKeys().hasOnly(['downloadCount', 'lastDownloadedAt', 'updatedAt'])
+            && incoming().downloadCount == existing().downloadCount + 1
+          )
+        );
+      allow delete: if isValidId(downloadId) && isAdmin();
+    }
+
+    // 17. Favourites Collection
+    function isValidFavouriteProduct(data) {
+      return data.keys().hasAll(['userUid', 'productId', 'productTitle', 'producerName', 'createdAt'])
+        && data.keys().hasOnly(['userUid', 'productId', 'productTitle', 'producerName', 'createdAt'])
+        && isValidId(data.userUid)
+        && isValidId(data.productId)
+        && isValidString(data.productTitle, 1, 140)
+        && isValidString(data.producerName, 1, 100)
+        && data.createdAt is timestamp;
+    }
+
+    match /favourites/{favId} {
+      allow get: if isValidId(favId) && ((isSignedIn() && existing().userUid == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().userUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(favId)
+        && isVerifiedUser()
+        && isValidFavouriteProduct(incoming())
+        && incoming().userUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(favId) && ((isSignedIn() && existing().userUid == request.auth.uid) || isAdmin());
+    }
+
+    // 18. Producer Followers Collection (Non-PII Follow Graph)
+    function isValidProducerFollower(data) {
+      return data.keys().hasAll(['followerUid', 'producerUid', 'producerStageName', 'createdAt'])
+        && data.keys().hasOnly(['followerUid', 'producerUid', 'producerStageName', 'createdAt'])
+        && isValidId(data.followerUid)
+        && isValidId(data.producerUid)
+        && isValidString(data.producerStageName, 1, 100)
+        && data.createdAt is timestamp;
+    }
+
+    match /producerFollowers/{followId} {
+      allow get: if isValidId(followId);
+      allow list: if true;
+      allow create: if isValidId(followId)
+        && isVerifiedUser()
+        && isValidProducerFollower(incoming())
+        && incoming().followerUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isValidId(followId) && ((isSignedIn() && existing().followerUid == request.auth.uid) || isAdmin());
+    }
+
+    // 19. Product Reviews Collection
+    function isValidProductReview(data) {
+      return data.keys().hasAll([
+          'productId', 'producerUid', 'reviewerUid', 'reviewerName',
+          'verifiedPurchase', 'rating', 'comment', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'productId', 'producerUid', 'reviewerUid', 'reviewerName',
+          'verifiedPurchase', 'rating', 'comment', 'status', 'createdAt'
+        ])
+        && isValidId(data.productId)
+        && isValidId(data.producerUid)
+        && isValidId(data.reviewerUid)
+        && isValidString(data.reviewerName, 1, 120)
+        && data.verifiedPurchase is bool
+        && data.rating is number && data.rating >= 1 && data.rating <= 5
+        && isValidString(data.comment, 3, 1000)
+        && data.status in ['published', 'hidden']
+        && data.createdAt is timestamp;
+    }
+
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().reviewerUid == request.auth.uid) ||
+        isAdmin()
+      );
+      allow list: if existing().status == 'published' || (isSignedIn() && existing().reviewerUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(reviewId)
+        && isVerifiedUser()
+        && isValidProductReview(incoming())
+        && incoming().reviewerUid == request.auth.uid
+        && incoming().status == 'published'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(reviewId)
+        && isVerifiedUser()
+        && isValidProductReview(incoming())
+        && incoming().reviewerUid == existing().reviewerUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (existing().reviewerUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['rating', 'comment']))
+        );
+      allow delete: if isValidId(reviewId) && ((isSignedIn() && existing().reviewerUid == request.auth.uid) || isAdmin());
+    }
+
+    // 20. Disputes & Refund Requests
+    function isValidDispute(data) {
+      return data.keys().hasAll([
+          'orderId', 'orderNumber', 'buyerUid', 'producerUid', 'reason',
+          'type', 'status', 'resolutionNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderId', 'orderNumber', 'buyerUid', 'producerUid', 'reason',
+          'type', 'status', 'resolutionNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.orderId)
+        && isValidString(data.orderNumber, 4, 40)
+        && isValidId(data.buyerUid)
+        && isValidId(data.producerUid)
+        && isValidString(data.reason, 5, 1500)
+        && data.type in ['refund_request', 'file_issue', 'copyright_report', 'other']
+        && data.status in ['open', 'under_review', 'refunded', 'resolved', 'dismissed']
+        && isValidString(data.resolutionNotes, 0, 1500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /disputes/{disputeId} {
+      allow get: if isValidId(disputeId) && (
+        (isSignedIn() && (existing().buyerUid == request.auth.uid || existing().producerUid == request.auth.uid)) || isAdmin()
+      );
+      allow list: if (isSignedIn() && (existing().buyerUid == request.auth.uid || existing().producerUid == request.auth.uid)) || isAdmin();
+      allow create: if isValidId(disputeId)
+        && isVerifiedUser()
+        && isValidDispute(incoming())
+        && incoming().buyerUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().resolutionNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(disputeId)
+        && isAdmin()
+        && isValidDispute(incoming())
+        && incoming().orderId == existing().orderId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(disputeId) && isAdmin();
+    }
+
+    // 21. User Notifications
+    function isValidNotification(data) {
+      return data.keys().hasAll(['recipientUid', 'title', 'body', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['recipientUid', 'title', 'body', 'link', 'isRead', 'createdAt'])
+        && isValidId(data.recipientUid)
+        && isValidString(data.title, 2, 140)
+        && isValidString(data.body, 2, 500)
+        && isValidOptionalString(data, 'link', 200)
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && ((isSignedIn() && existing().recipientUid == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().recipientUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(notificationId)
+        && isVerifiedUser()
+        && isValidNotification(incoming())
+        && (isAdmin() || incoming().recipientUid == request.auth.uid)
+        && incoming().isRead == false
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId)
+        && isVerifiedUser()
+        && isValidNotification(incoming())
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (existing().recipientUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']))
+        );
+      allow delete: if isValidId(notificationId) && ((isSignedIn() && existing().recipientUid == request.auth.uid) || isAdmin());
+    }
+
+    // 22. Catalogue Collection (Kulzbeat Studio Official Catalogue)
     function isValidCatalogueTrack(data) {
       return data.keys().hasAll([
           'title', 'category', 'genre', 'bpm', 'musicalKey', 'mood',
@@ -171,7 +1130,7 @@ service cloud.firestore {
       allow delete: if isValidId(trackId) && isAdmin();
     }
 
-    // 4. Categories Collection
+    // 23. Categories Collection (Sound Universe)
     function isValidCategory(data) {
       return data.keys().hasAll(['name', 'slug', 'description', 'order', 'isActive', 'updatedAt'])
         && data.keys().hasOnly(['name', 'slug', 'description', 'catalogueCategory', 'genreFilter', 'order', 'isActive', 'updatedAt'])
@@ -194,7 +1153,7 @@ service cloud.firestore {
       allow delete: if isValidId(categoryId) && isAdmin();
     }
 
-    // 5. Bookings Collection (PII & Internal Notes Strictly Protected)
+    // 24. Bookings Collection (PII & Internal Notes Strictly Protected)
     function isValidBooking(data) {
       return data.keys().hasAll([
           'referenceCode', 'projectTypes', 'projectTitle', 'projectDescription',
@@ -261,7 +1220,7 @@ service cloud.firestore {
       allow delete: if isValidId(bookingId) && isAdmin();
     }
 
-    // 6. Services Collection
+    // 25. Services Collection
     function isValidService(data) {
       return data.keys().hasAll([
           'title', 'slug', 'group', 'shortDescription', 'description',
@@ -295,7 +1254,7 @@ service cloud.firestore {
       allow delete: if isValidId(serviceId) && isAdmin();
     }
 
-    // 7. Portfolio Collection
+    // 26. Portfolio Collection
     function isValidPortfolioProject(data) {
       return data.keys().hasAll([
           'title', 'clientOrArtist', 'category', 'credits', 'description',
@@ -334,7 +1293,7 @@ service cloud.firestore {
       allow delete: if isValidId(projectId) && isAdmin();
     }
 
-    // 8. Site Content (Homepage, About, Settings)
+    // 27. Site Content (Homepage, About, Settings, Marketplace Settings, Community Settings)
     function isValidSiteContent(data) {
       return data.keys().hasAll(['docType', 'updatedAt'])
         && data.keys().hasOnly([
@@ -344,10 +1303,16 @@ service cloud.firestore {
           'aboutHeadline', 'aboutIntro', 'aboutPhilosophy', 'aboutMission',
           'aboutApproach', 'aboutCapabilities', 'aboutValues',
           'companyName', 'motto', 'positioning', 'contactEmail',
-          'contactPhone', 'instagramUrl', 'youtubeUrl', 'spotifyUrl', 'xUrl',
-          'footerDescription', 'copyrightText', 'updatedAt'
+          'contactPhone', 'drumTriggerUrl', 'instagramUrl', 'youtubeUrl',
+          'spotifyUrl', 'xUrl', 'footerDescription', 'copyrightText',
+          'commissionRatePercent', 'defaultCurrency', 'maxPreviewSizeMb',
+          'maxMasterSizeMb', 'maxArtworkSizeMb', 'autoPayoutsEnabled',
+          'postCooldownSeconds', 'maxPostsPerDay', 'maxPromoPostsPerDay',
+          'requireVerifiedEmail', 'allowAudioUploads', 'allowImageUploads',
+          'maxImageSizeMb', 'maxAudioSizeMb', 'postingRestrictedToApproved',
+          'updatedAt'
         ])
-        && data.docType in ['homepage', 'about', 'settings']
+        && data.docType in ['homepage', 'about', 'settings', 'marketplaceSettings', 'communitySettings']
         && isValidOptionalString(data, 'heroTitle', 120)
         && isValidOptionalString(data, 'heroStatement', 180)
         && isValidOptionalString(data, 'heroSupportText', 500)
@@ -369,12 +1334,28 @@ service cloud.firestore {
         && isValidOptionalString(data, 'positioning', 240)
         && isValidOptionalString(data, 'contactEmail', 254)
         && isValidOptionalString(data, 'contactPhone', 60)
+        && isValidOptionalString(data, 'drumTriggerUrl', 300)
         && isValidOptionalString(data, 'instagramUrl', 300)
         && isValidOptionalString(data, 'youtubeUrl', 300)
         && isValidOptionalString(data, 'spotifyUrl', 300)
         && isValidOptionalString(data, 'xUrl', 300)
         && isValidOptionalString(data, 'footerDescription', 400)
         && isValidOptionalString(data, 'copyrightText', 180)
+        && isValidOptionalNumber(data, 'commissionRatePercent', 0, 90)
+        && (!( 'defaultCurrency' in data ) || data.defaultCurrency in ['USD', 'NGN', 'GBP', 'EUR'])
+        && isValidOptionalNumber(data, 'maxPreviewSizeMb', 1, 200)
+        && isValidOptionalNumber(data, 'maxMasterSizeMb', 1, 2048)
+        && isValidOptionalNumber(data, 'maxArtworkSizeMb', 1, 50)
+        && isValidOptionalBool(data, 'autoPayoutsEnabled')
+        && isValidOptionalNumber(data, 'postCooldownSeconds', 0, 3600)
+        && isValidOptionalNumber(data, 'maxPostsPerDay', 1, 500)
+        && isValidOptionalNumber(data, 'maxPromoPostsPerDay', 0, 100)
+        && isValidOptionalBool(data, 'requireVerifiedEmail')
+        && isValidOptionalBool(data, 'allowAudioUploads')
+        && isValidOptionalBool(data, 'allowImageUploads')
+        && isValidOptionalNumber(data, 'maxImageSizeMb', 1, 50)
+        && isValidOptionalNumber(data, 'maxAudioSizeMb', 1, 100)
+        && isValidOptionalBool(data, 'postingRestrictedToApproved')
         && data.updatedAt is timestamp;
     }
 
@@ -386,7 +1367,7 @@ service cloud.firestore {
       allow delete: if isValidId(docId) && isAdmin();
     }
 
-    // 9. Licensing Enquiries Collection
+    // 28. Licensing Enquiries Collection
     function isValidLicensingEnquiry(data) {
       return data.keys().hasAll([
           'trackId', 'trackTitle', 'licenceType', 'inquirerName',
@@ -427,7 +1408,7 @@ service cloud.firestore {
       allow delete: if isValidId(enquiryId) && isAdmin();
     }
 
-    // 10. Sound Lab A/B Demos Collection
+    // 29. Sound Lab A/B Demos Collection
     function isValidSoundLabDemo(data) {
       return data.keys().hasAll([
           'title', 'description', 'rawAudioUrl', 'processedAudioUrl',
@@ -453,6 +1434,697 @@ service cloud.firestore {
       allow create: if isValidId(demoId) && isAdmin() && isValidSoundLabDemo(incoming()) && incoming().updatedAt == request.time;
       allow update: if isValidId(demoId) && isAdmin() && isValidSoundLabDemo(incoming()) && incoming().updatedAt == request.time;
       allow delete: if isValidId(demoId) && isAdmin();
+    }
+
+    // 30. Community Categories
+    function isValidCommunityCategory(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'order', 'isActive', 'postCount', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'description', 'order', 'isActive', 'postCount', 'updatedAt'])
+        && isValidString(data.name, 2, 80)
+        && isValidString(data.slug, 2, 80)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && isValidString(data.description, 0, 300)
+        && data.order is number && data.order >= 0 && data.order <= 500
+        && data.isActive is bool
+        && data.postCount is number && data.postCount >= 0 && data.postCount <= 10000000
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityCategories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().isActive == true || isCommunityModerator());
+      allow list: if existing().isActive == true || isCommunityModerator();
+      allow create: if isValidId(categoryId)
+        && isAdmin()
+        && isValidCommunityCategory(incoming())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(categoryId)
+        && isVerifiedUser()
+        && isValidCommunityCategory(incoming())
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isActiveCommunityMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['postCount', 'updatedAt'])
+            && (incoming().postCount == existing().postCount + 1 || incoming().postCount + 1 == existing().postCount)
+          )
+        );
+      allow delete: if isValidId(categoryId) && isAdmin();
+    }
+
+    // 31. Community Member Profiles (Public Non-PII Profiles)
+    function isValidCommunityMemberProfile(data, memberUid) {
+      return data.keys().hasAll([
+          'uid', 'username', 'displayName', 'designation', 'bio',
+          'interests', 'isApprovedProducer', 'communityStatus', 'postsCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'displayName', 'designation', 'bio', 'avatarUrl',
+          'interests', 'location', 'producerSlug', 'portfolioHighlight',
+          'isApprovedProducer', 'communityStatus', 'postsCount',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid == memberUid
+        && isValidId(data.uid)
+        && isValidString(data.username, 2, 40)
+        && data.username.matches('^[a-z0-9_\\-]+$')
+        && isValidString(data.displayName, 1, 120)
+        && data.designation in [
+          'Producer', 'Artist', 'Producer & Artist', 'Audio Engineer',
+          'Songwriter', 'Musician', 'Administrator'
+        ]
+        && isValidString(data.bio, 0, 800)
+        && isValidOptionalString(data, 'avatarUrl', 500)
+        && data.interests is list && data.interests.size() <= 12
+        && (data.interests.size() == 0 || data.interests[0] is string)
+        && isValidOptionalString(data, 'location', 80)
+        && isValidOptionalString(data, 'producerSlug', 100)
+        && isValidOptionalString(data, 'portfolioHighlight', 400)
+        && data.isApprovedProducer is bool
+        && data.communityStatus in ['active', 'restricted', 'suspended']
+        && data.postsCount is number && data.postsCount >= 0 && data.postsCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityMemberProfiles/{memberUid} {
+      allow get: if isValidId(memberUid);
+      allow list: if true;
+      allow create: if isValidId(memberUid)
+        && isVerifiedUser()
+        && isValidCommunityMemberProfile(incoming(), memberUid)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (
+            isOwner(memberUid)
+            && isActiveUserRecord()
+            && incoming().communityStatus == 'active'
+            && incoming().postsCount == 0
+            && (incoming().designation != 'Administrator' || isAdmin())
+            && (incoming().isApprovedProducer == false || isApprovedProducer())
+          )
+        );
+      allow update: if isValidId(memberUid)
+        && isVerifiedUser()
+        && isValidCommunityMemberProfile(incoming(), memberUid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isCommunityModerator() ||
+          (
+            isOwner(memberUid)
+            && existing().communityStatus != 'suspended'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'username', 'displayName', 'designation', 'bio', 'avatarUrl',
+              'interests', 'location', 'producerSlug', 'portfolioHighlight',
+              'isApprovedProducer', 'postsCount', 'updatedAt'
+            ])
+            && incoming().communityStatus == existing().communityStatus
+            && (incoming().designation != 'Administrator' || isAdmin())
+            && (incoming().isApprovedProducer == existing().isApprovedProducer || isApprovedProducer())
+            && (incoming().postsCount == existing().postsCount || incoming().postsCount == existing().postsCount + 1 || incoming().postsCount + 1 == existing().postsCount)
+          )
+        );
+      allow delete: if isValidId(memberUid) && isAdmin();
+    }
+
+    // 32. Community Notification Preferences (Private per User)
+    function isValidCommunityNotificationPrefs(data, userId) {
+      return data.keys().hasAll([
+          'userUid', 'replies', 'comments', 'mentions', 'reactions',
+          'followedDiscussions', 'collabResponses', 'announcements', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userUid', 'replies', 'comments', 'mentions', 'reactions',
+          'followedDiscussions', 'collabResponses', 'announcements', 'updatedAt'
+        ])
+        && data.userUid == userId
+        && isValidId(data.userUid)
+        && data.replies is bool
+        && data.comments is bool
+        && data.mentions is bool
+        && data.reactions is bool
+        && data.followedDiscussions is bool
+        && data.collabResponses is bool
+        && data.announcements is bool
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityNotificationPrefs/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if (isSignedIn() && existing().userUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidCommunityNotificationPrefs(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isVerifiedUser()
+        && isValidCommunityNotificationPrefs(incoming(), userId)
+        && (isOwner(userId) || isAdmin())
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // 33. Community Posts (Discussions, Media Previews, and Approved Producer Promo Gate)
+    function isValidCommunityPost(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorUsername', 'authorDisplayName', 'authorDesignation',
+          'categoryId', 'categorySlug', 'categoryName', 'title', 'body',
+          'tags', 'mentions', 'isPinned', 'isAnnouncement', 'status',
+          'likesCount', 'commentsCount', 'savesCount', 'engagementScore',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorUid', 'authorUsername', 'authorDisplayName', 'authorDesignation',
+          'authorAvatarUrl', 'categoryId', 'categorySlug', 'categoryName',
+          'title', 'body', 'tags', 'mentions', 'imageUrl', 'audioUrl', 'audioTitle',
+          'linkedProductId', 'linkedProductTitle', 'linkedProducerSlug',
+          'linkedProductPriceLabel', 'isPinned', 'isAnnouncement', 'status',
+          'moderationReason', 'likesCount', 'commentsCount', 'savesCount',
+          'engagementScore', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.authorUid)
+        && isValidString(data.authorUsername, 2, 40)
+        && isValidString(data.authorDisplayName, 1, 120)
+        && isValidString(data.authorDesignation, 2, 40)
+        && isValidOptionalString(data, 'authorAvatarUrl', 500)
+        && isValidId(data.categoryId)
+        && isValidString(data.categorySlug, 1, 80)
+        && isValidString(data.categoryName, 1, 80)
+        && isValidString(data.title, 3, 180)
+        && isValidString(data.body, 5, 6000)
+        && data.tags is list && data.tags.size() <= 8
+        && (data.tags.size() == 0 || data.tags[0] is string)
+        && data.mentions is list && data.mentions.size() <= 15
+        && (data.mentions.size() == 0 || data.mentions[0] is string)
+        && isValidOptionalString(data, 'imageUrl', 500)
+        && isValidOptionalString(data, 'audioUrl', 500)
+        && isValidOptionalString(data, 'audioTitle', 140)
+        && isValidOptionalString(data, 'linkedProductId', 128)
+        && isValidOptionalString(data, 'linkedProductTitle', 140)
+        && isValidOptionalString(data, 'linkedProducerSlug', 100)
+        && isValidOptionalString(data, 'linkedProductPriceLabel', 40)
+        && data.isPinned is bool
+        && data.isAnnouncement is bool
+        && data.status in ['published', 'edited', 'removed', 'flagged']
+        && isValidOptionalString(data, 'moderationReason', 500)
+        && data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 10000000
+        && data.commentsCount is number && data.commentsCount >= 0 && data.commentsCount <= 10000000
+        && data.savesCount is number && data.savesCount >= 0 && data.savesCount <= 10000000
+        && data.engagementScore is number && data.engagementScore >= 0 && data.engagementScore <= 100000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityPosts/{postId} {
+      allow get: if isValidId(postId) && (
+        existing().status in ['published', 'edited'] ||
+        (isSignedIn() && existing().authorUid == request.auth.uid) ||
+        isCommunityModerator()
+      );
+      allow list: if existing().status in ['published', 'edited']
+        || (isSignedIn() && existing().authorUid == request.auth.uid)
+        || isCommunityModerator();
+      allow create: if isValidId(postId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityPost(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().status == 'published'
+        && incoming().likesCount == 0
+        && incoming().commentsCount == 0
+        && incoming().savesCount == 0
+        && incoming().engagementScore == 0
+        && (isCommunityModerator() || (incoming().isPinned == false && incoming().isAnnouncement == false))
+        && (!('linkedProductId' in incoming()) || incoming().linkedProductId == '' || isApprovedProducer() || isCommunityModerator())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(postId)
+        && isVerifiedUser()
+        && isValidCommunityPost(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isCommunityModerator() ||
+          (
+            isActiveCommunityMember()
+            && existing().authorUid == request.auth.uid
+            && existing().status in ['published', 'edited']
+            && incoming().status in ['published', 'edited']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'categoryId', 'categorySlug', 'categoryName', 'title', 'body',
+              'tags', 'mentions', 'imageUrl', 'audioUrl', 'audioTitle',
+              'linkedProductId', 'linkedProductTitle', 'linkedProducerSlug',
+              'linkedProductPriceLabel', 'status', 'updatedAt'
+            ])
+            && incoming().isPinned == existing().isPinned
+            && incoming().isAnnouncement == existing().isAnnouncement
+            && (!('linkedProductId' in incoming()) || incoming().linkedProductId == '' || isApprovedProducer() || isCommunityModerator())
+          ) ||
+          (
+            isActiveCommunityMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'engagementScore', 'updatedAt'])
+            && (incoming().likesCount == existing().likesCount + 1 || incoming().likesCount + 1 == existing().likesCount)
+          ) ||
+          (
+            isActiveCommunityMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['commentsCount', 'engagementScore', 'updatedAt'])
+            && (incoming().commentsCount == existing().commentsCount + 1 || incoming().commentsCount + 1 == existing().commentsCount)
+          ) ||
+          (
+            isActiveCommunityMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['savesCount', 'engagementScore', 'updatedAt'])
+            && (incoming().savesCount == existing().savesCount + 1 || incoming().savesCount + 1 == existing().savesCount)
+          )
+        );
+      allow delete: if isValidId(postId) && (
+        isCommunityModerator() ||
+        (isVerifiedUser() && existing().authorUid == request.auth.uid)
+      );
+    }
+
+    // 34. Community Comments & Threaded Replies
+    function isValidCommunityComment(data) {
+      return data.keys().hasAll([
+          'postId', 'parentCommentId', 'authorUid', 'authorUsername',
+          'authorDisplayName', 'authorDesignation', 'body', 'mentions',
+          'status', 'likesCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'postId', 'parentCommentId', 'authorUid', 'authorUsername',
+          'authorDisplayName', 'authorDesignation', 'authorAvatarUrl',
+          'body', 'mentions', 'status', 'likesCount', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.postId)
+        && isValidString(data.parentCommentId, 0, 128)
+        && isValidId(data.authorUid)
+        && isValidString(data.authorUsername, 2, 40)
+        && isValidString(data.authorDisplayName, 1, 120)
+        && isValidString(data.authorDesignation, 2, 40)
+        && isValidOptionalString(data, 'authorAvatarUrl', 500)
+        && isValidString(data.body, 1, 2500)
+        && data.mentions is list && data.mentions.size() <= 15
+        && (data.mentions.size() == 0 || data.mentions[0] is string)
+        && data.status in ['published', 'removed']
+        && data.likesCount is number && data.likesCount >= 0 && data.likesCount <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityComments/{commentId} {
+      allow get: if isValidId(commentId) && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().authorUid == request.auth.uid) ||
+        isCommunityModerator()
+      );
+      allow list: if existing().status == 'published'
+        || (isSignedIn() && existing().authorUid == request.auth.uid)
+        || isCommunityModerator();
+      allow create: if isValidId(commentId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityComment(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().status == 'published'
+        && incoming().likesCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(commentId)
+        && isVerifiedUser()
+        && isValidCommunityComment(incoming())
+        && incoming().postId == existing().postId
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isCommunityModerator() ||
+          (
+            isActiveCommunityMember()
+            && existing().authorUid == request.auth.uid
+            && existing().status == 'published'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['body', 'mentions', 'updatedAt'])
+          ) ||
+          (
+            isActiveCommunityMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['likesCount', 'updatedAt'])
+            && (incoming().likesCount == existing().likesCount + 1 || incoming().likesCount + 1 == existing().likesCount)
+          )
+        );
+      allow delete: if isValidId(commentId) && (
+        isCommunityModerator() ||
+        (isVerifiedUser() && existing().authorUid == request.auth.uid)
+      );
+    }
+
+    // 35. Community Reactions
+    function isValidCommunityReaction(data) {
+      return data.keys().hasAll(['userUid', 'targetType', 'targetId', 'postId', 'reactionType', 'createdAt'])
+        && data.keys().hasOnly(['userUid', 'targetType', 'targetId', 'postId', 'reactionType', 'createdAt'])
+        && isValidId(data.userUid)
+        && data.targetType in ['post', 'comment']
+        && isValidId(data.targetId)
+        && isValidId(data.postId)
+        && data.reactionType in ['like', 'fire', 'helpful', 'collab']
+        && data.createdAt is timestamp;
+    }
+
+    match /communityReactions/{reactionId} {
+      allow get: if isValidId(reactionId);
+      allow list: if true;
+      allow create: if isValidId(reactionId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityReaction(incoming())
+        && incoming().userUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(reactionId) && (
+        isCommunityModerator() ||
+        (isSignedIn() && existing().userUid == request.auth.uid)
+      );
+    }
+
+    // 36. Community Tags
+    function isValidCommunityTag(data) {
+      return data.keys().hasAll(['name', 'slug', 'usageCount', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'usageCount', 'updatedAt'])
+        && isValidString(data.name, 1, 48)
+        && isValidString(data.slug, 1, 48)
+        && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.usageCount is number && data.usageCount >= 0 && data.usageCount <= 10000000
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityTags/{tagSlug} {
+      allow get: if isValidId(tagSlug);
+      allow list: if true;
+      allow create: if isValidId(tagSlug)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityTag(incoming())
+        && incoming().usageCount >= 1
+        && incoming().usageCount <= 2
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(tagSlug)
+        && isVerifiedUser()
+        && isValidCommunityTag(incoming())
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin() ||
+          (isActiveCommunityMember() && incoming().usageCount == existing().usageCount + 1)
+        );
+      allow delete: if isValidId(tagSlug) && isAdmin();
+    }
+
+    // 37. Community Reports
+    function isValidCommunityReport(data) {
+      return data.keys().hasAll([
+          'reporterUid', 'reporterName', 'targetType', 'targetId',
+          'targetAuthorUid', 'reason', 'details', 'status',
+          'resolutionNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'reporterUid', 'reporterName', 'targetType', 'targetId',
+          'targetAuthorUid', 'reason', 'details', 'status',
+          'reviewedBy', 'resolutionNotes', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.reporterUid)
+        && isValidString(data.reporterName, 1, 120)
+        && data.targetType in ['post', 'comment', 'collaboration', 'profile']
+        && isValidId(data.targetId)
+        && isValidId(data.targetAuthorUid)
+        && isValidString(data.reason, 3, 200)
+        && isValidString(data.details, 0, 1500)
+        && data.status in ['open', 'reviewed', 'removed_content', 'dismissed']
+        && isValidOptionalString(data, 'reviewedBy', 128)
+        && isValidString(data.resolutionNotes, 0, 1000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /communityReports/{reportId} {
+      allow get: if isValidId(reportId) && (
+        (isSignedIn() && existing().reporterUid == request.auth.uid) || isCommunityModerator()
+      );
+      allow list: if (isSignedIn() && existing().reporterUid == request.auth.uid) || isCommunityModerator();
+      allow create: if isValidId(reportId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityReport(incoming())
+        && incoming().reporterUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().resolutionNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(reportId)
+        && isCommunityModerator()
+        && isValidCommunityReport(incoming())
+        && incoming().reporterUid == existing().reporterUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    // 38. Community Follows & Saved Discussions
+    function isValidCommunityFollow(data) {
+      return data.keys().hasAll(['userUid', 'followType', 'targetId', 'targetTitle', 'createdAt'])
+        && data.keys().hasOnly(['userUid', 'followType', 'targetId', 'targetTitle', 'createdAt'])
+        && isValidId(data.userUid)
+        && data.followType in ['discussion_follow', 'discussion_save', 'member_follow']
+        && isValidId(data.targetId)
+        && isValidString(data.targetTitle, 1, 180)
+        && data.createdAt is timestamp;
+    }
+
+    match /communityFollows/{followId} {
+      allow get: if isValidId(followId) && (
+        (isSignedIn() && existing().userUid == request.auth.uid) ||
+        (isSignedIn() && existing().followType in ['discussion_follow', 'member_follow']) ||
+        isAdmin()
+      );
+      allow list: if (isSignedIn() && existing().userUid == request.auth.uid)
+        || (isSignedIn() && existing().followType in ['discussion_follow', 'member_follow'])
+        || isAdmin();
+      allow create: if isValidId(followId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityFollow(incoming())
+        && incoming().userUid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isValidId(followId) && ((isSignedIn() && existing().userUid == request.auth.uid) || isAdmin());
+    }
+
+    // 39. Community Notifications
+    function isValidCommunityNotification(data) {
+      return data.keys().hasAll([
+          'recipientUid', 'actorUid', 'actorName', 'type', 'title',
+          'body', 'link', 'targetId', 'isRead', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'recipientUid', 'actorUid', 'actorName', 'type', 'title',
+          'body', 'link', 'targetId', 'isRead', 'createdAt'
+        ])
+        && isValidId(data.recipientUid)
+        && isValidId(data.actorUid)
+        && isValidString(data.actorName, 1, 120)
+        && data.type in ['reply', 'comment', 'mention', 'reaction', 'followed_discussion', 'collab_response', 'announcement']
+        && isValidString(data.title, 2, 160)
+        && isValidString(data.body, 2, 500)
+        && isValidString(data.link, 1, 200)
+        && isValidString(data.targetId, 1, 128)
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    match /communityNotifications/{notificationId} {
+      allow get: if isValidId(notificationId) && ((isSignedIn() && existing().recipientUid == request.auth.uid) || isAdmin());
+      allow list: if (isSignedIn() && existing().recipientUid == request.auth.uid) || isAdmin();
+      allow create: if isValidId(notificationId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCommunityNotification(incoming())
+        && incoming().actorUid == request.auth.uid
+        && incoming().isRead == false
+        && (incoming().type != 'announcement' || isCommunityModerator())
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(notificationId)
+        && isVerifiedUser()
+        && isValidCommunityNotification(incoming())
+        && incoming().recipientUid == existing().recipientUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isAdmin() ||
+          (existing().recipientUid == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly(['isRead']))
+        );
+      allow delete: if isValidId(notificationId) && ((isSignedIn() && existing().recipientUid == request.auth.uid) || isAdmin());
+    }
+
+    // 40. Collaboration Listings
+    function isValidCollaborationListing(data) {
+      return data.keys().hasAll([
+          'authorUid', 'authorUsername', 'authorDisplayName', 'authorDesignation',
+          'title', 'description', 'seekingRole', 'genre', 'projectType',
+          'compensationType', 'status', 'contactMethod', 'responsesCount',
+          'isFeatured', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorUid', 'authorUsername', 'authorDisplayName', 'authorDesignation',
+          'authorAvatarUrl', 'title', 'description', 'seekingRole', 'genre',
+          'projectType', 'compensationType', 'compensationDetails', 'status',
+          'contactMethod', 'responsesCount', 'isFeatured', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.authorUid)
+        && isValidString(data.authorUsername, 2, 40)
+        && isValidString(data.authorDisplayName, 1, 120)
+        && isValidString(data.authorDesignation, 2, 40)
+        && isValidOptionalString(data, 'authorAvatarUrl', 500)
+        && isValidString(data.title, 3, 160)
+        && isValidString(data.description, 10, 2500)
+        && data.seekingRole in [
+          'Producer', 'Artist', 'Vocalist', 'Songwriter',
+          'Mixing Engineer', 'Instrumentalist', 'Studio Collaborator'
+        ]
+        && isValidString(data.genre, 1, 80)
+        && isValidString(data.projectType, 2, 80)
+        && isValidString(data.compensationType, 2, 80)
+        && isValidOptionalString(data, 'compensationDetails', 300)
+        && data.status in ['open', 'in_progress', 'closed']
+        && isValidString(data.contactMethod, 2, 160)
+        && data.responsesCount is number && data.responsesCount >= 0 && data.responsesCount <= 100000
+        && data.isFeatured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /collaborationListings/{listingId} {
+      allow get: if isValidId(listingId);
+      allow list: if true;
+      allow create: if isValidId(listingId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCollaborationListing(incoming())
+        && incoming().authorUid == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().responsesCount == 0
+        && (isCommunityModerator() || incoming().isFeatured == false)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(listingId)
+        && isVerifiedUser()
+        && isValidCollaborationListing(incoming())
+        && incoming().authorUid == existing().authorUid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isCommunityModerator() ||
+          (
+            isActiveCommunityMember()
+            && existing().authorUid == request.auth.uid
+            && incoming().isFeatured == existing().isFeatured
+            && incoming().responsesCount == existing().responsesCount
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'description', 'seekingRole', 'genre', 'projectType',
+              'compensationType', 'compensationDetails', 'status', 'contactMethod', 'updatedAt'
+            ])
+          ) ||
+          (
+            isActiveCommunityMember()
+            && incoming().diff(existing()).affectedKeys().hasOnly(['responsesCount', 'updatedAt'])
+            && incoming().responsesCount == existing().responsesCount + 1
+          )
+        );
+      allow delete: if isValidId(listingId) && (
+        isCommunityModerator() ||
+        (isVerifiedUser() && existing().authorUid == request.auth.uid)
+      );
+    }
+
+    // 41. Collaboration Responses (Private Between Listing Author & Responder)
+    function isValidCollaborationResponse(data) {
+      return data.keys().hasAll([
+          'listingId', 'listingAuthorUid', 'responderUid', 'responderName',
+          'responderUsername', 'message', 'status', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'listingId', 'listingAuthorUid', 'responderUid', 'responderName',
+          'responderUsername', 'message', 'portfolioLink', 'status', 'createdAt'
+        ])
+        && isValidId(data.listingId)
+        && isValidId(data.listingAuthorUid)
+        && isValidId(data.responderUid)
+        && isValidString(data.responderName, 1, 120)
+        && isValidString(data.responderUsername, 2, 40)
+        && isValidString(data.message, 5, 1500)
+        && isValidOptionalString(data, 'portfolioLink', 400)
+        && data.status in ['pending', 'accepted', 'declined']
+        && data.createdAt is timestamp;
+    }
+
+    match /collaborationResponses/{responseId} {
+      allow get: if isValidId(responseId) && (
+        (isSignedIn() && (existing().responderUid == request.auth.uid || existing().listingAuthorUid == request.auth.uid)) ||
+        isCommunityModerator()
+      );
+      allow list: if (isSignedIn() && (existing().responderUid == request.auth.uid || existing().listingAuthorUid == request.auth.uid))
+        || isCommunityModerator();
+      allow create: if isValidId(responseId)
+        && isVerifiedUser()
+        && isActiveCommunityMember()
+        && isValidCollaborationResponse(incoming())
+        && incoming().responderUid == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(responseId)
+        && isVerifiedUser()
+        && isValidCollaborationResponse(incoming())
+        && incoming().listingId == existing().listingId
+        && incoming().listingAuthorUid == existing().listingAuthorUid
+        && incoming().responderUid == existing().responderUid
+        && incoming().createdAt == existing().createdAt
+        && (
+          isCommunityModerator() ||
+          (
+            existing().listingAuthorUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+          )
+        );
+      allow delete: if isValidId(responseId) && (
+        isAdmin() ||
+        (isSignedIn() && (existing().responderUid == request.auth.uid || existing().listingAuthorUid == request.auth.uid))
+      );
+    }
+
+    // 42. Community Moderators
+    function isValidCommunityModerator(data, modUid) {
+      return data.keys().hasAll(['uid', 'displayName', 'role', 'assignedBy', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'role', 'assignedBy', 'createdAt'])
+        && data.uid == modUid
+        && isValidId(data.uid)
+        && isValidString(data.displayName, 1, 120)
+        && data.role in ['moderator', 'community_admin']
+        && isValidId(data.assignedBy)
+        && data.createdAt is timestamp;
+    }
+
+    match /communityModerators/{modUid} {
+      allow get: if isValidId(modUid) && (isOwner(modUid) || isCommunityModerator());
+      allow list: if isCommunityModerator();
+      allow create: if isValidId(modUid)
+        && isAdmin()
+        && isValidCommunityModerator(incoming(), modUid)
+        && incoming().createdAt == request.time;
+      allow update: if isValidId(modUid)
+        && isAdmin()
+        && isValidCommunityModerator(incoming(), modUid)
+        && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(modUid) && isAdmin();
     }
   }
 }

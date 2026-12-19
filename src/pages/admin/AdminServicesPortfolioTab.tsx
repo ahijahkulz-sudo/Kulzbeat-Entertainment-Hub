@@ -137,14 +137,14 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2 p-1 rounded-xl bg-black/5 dark:bg-white/5">
+        <div className="fluent-card flex items-center gap-1.5 p-1 rounded-xl">
           <button
             type="button"
             onClick={() => setSubTab('services')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
               subTab === 'services'
-                ? 'bg-[#FACC15] text-[#101010]'
-                : 'text-[#777777] hover:text-[#101010] dark:hover:text-white'
+                ? 'fluent-btn-primary'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#1A1A1A] dark:hover:text-[#F5F5F5]'
             }`}
           >
             Services ({services.length})
@@ -152,10 +152,10 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
           <button
             type="button"
             onClick={() => setSubTab('portfolio')}
-            className={`px-4 py-2 rounded-lg text-xs font-semibold ${
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition ${
               subTab === 'portfolio'
-                ? 'bg-[#FACC15] text-[#101010]'
-                : 'text-[#777777] hover:text-[#101010] dark:hover:text-white'
+                ? 'fluent-btn-primary'
+                : 'text-[#64748B] dark:text-slate-400 hover:text-[#1A1A1A] dark:hover:text-[#F5F5F5]'
             }`}
           >
             Portfolio ({portfolio.length})
@@ -182,7 +182,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
               setShowPortForm(true);
             }
           }}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-xs"
+          className="fluent-btn-primary inline-flex items-center gap-2 px-4 py-2.5 rounded-xl font-semibold text-xs"
         >
           <Plus className="w-4 h-4" />
           <span>{subTab === 'services' ? 'Add Service' : 'Add Portfolio Work'}</span>
@@ -190,7 +190,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
       </div>
 
       {msg && (
-        <div className="rounded-xl border border-[#FACC15]/40 bg-[#FACC15]/10 px-4 py-3 text-xs font-medium">
+        <div className="rounded-xl border border-[#0078D4]/30 bg-[#0078D4]/10 px-4 py-3 text-xs font-medium text-[#0F6CBD] dark:text-[#50B0F0]">
           {msg}
         </div>
       )}
@@ -198,12 +198,16 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
       {subTab === 'services' ? (
         <div className="space-y-4">
           {showSvcForm && (
-            <div className="rounded-2xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#181818] p-6 space-y-4">
+            <div className="fluent-card rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display font-bold text-lg">
+                <h3 className="font-display font-bold text-lg text-[#1A1A1A] dark:text-[#F5F5F5]">
                   {svcEditId ? 'Edit Service' : 'New Studio Service'}
                 </h3>
-                <button type="button" onClick={() => setShowSvcForm(false)}>
+                <button
+                  type="button"
+                  onClick={() => setShowSvcForm(false)}
+                  className="p-2 rounded-lg text-[#64748B] dark:text-slate-400 hover:bg-slate-900/5 dark:hover:bg-white/10"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -214,21 +218,21 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                   placeholder="Service Title *"
                   value={svcTitle}
                   onChange={(e) => setSvcTitle(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Group (e.g., Production)"
                   value={svcGroup}
                   onChange={(e) => setSvcGroup(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
                 <input
                   type="number"
                   placeholder="Order"
                   value={svcOrder}
                   onChange={(e) => setSvcOrder(Number(e.target.value))}
-                  className="px-3 py-2 rounded-lg text-sm font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
@@ -237,7 +241,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                 placeholder="Short Summary"
                 value={svcShort}
                 onChange={(e) => setSvcShort(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
 
               <textarea
@@ -245,14 +249,14 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                 placeholder="Full Service Description"
                 value={svcDesc}
                 onChange={(e) => setSvcDesc(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <select
                   value={svcPricingMode}
                   onChange={(e) => setSvcPricingMode(e.target.value as 'quotation' | 'fixed')}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 >
                   <option value="quotation">Quotation-Based Pricing</option>
                   <option value="fixed">Fixed / Starting Price</option>
@@ -263,14 +267,14 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                   placeholder="Price Label (if fixed)"
                   value={svcPricingMode === 'quotation' ? 'By Quotation' : svcPriceLabel}
                   onChange={(e) => setSvcPriceLabel(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 disabled:opacity-50"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none disabled:opacity-50"
                 />
                 <input
                   type="text"
                   placeholder="Image URL"
                   value={svcImage}
                   onChange={(e) => setSvcImage(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-xs font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-xs font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
@@ -279,21 +283,21 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                 placeholder="Deliverables (one per line)"
                 value={svcDeliverables}
                 onChange={(e) => setSvcDeliverables(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
 
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => void saveService(false)}
-                  className="px-4 py-2 rounded-lg border border-black/15 dark:border-white/15 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-xs font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                 >
                   Save Draft
                 </button>
                 <button
                   type="button"
                   onClick={() => void saveService(true)}
-                  className="inline-flex items-center gap-1.5 px-5 py-2 rounded-lg bg-[#FACC15] text-[#101010] text-xs font-bold"
+                  className="fluent-btn-primary inline-flex items-center gap-1.5 px-5 py-2 rounded-xl text-xs font-semibold"
                 >
                   <Check className="w-4 h-4" />
                   <span>Publish Service</span>
@@ -302,20 +306,22 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] divide-y divide-black/10 dark:divide-white/10">
+          <div className="fluent-card rounded-2xl divide-y divide-slate-900/10 dark:divide-white/10">
             {services.map((svc) => (
               <div
                 key={svc.id}
                 className="p-4 flex items-center justify-between gap-4"
               >
                 <div className="min-w-0">
-                  <p className="font-semibold text-sm truncate">
-                    <span className="font-mono text-xs text-[#777777] mr-2">#{svc.order}</span>
+                  <p className="font-semibold text-sm text-[#1A1A1A] dark:text-[#F5F5F5] truncate">
+                    <span className="font-mono text-xs text-[#64748B] dark:text-slate-400 mr-2">#{svc.order}</span>
                     {svc.title}
                   </p>
-                  <p className="text-xs text-[#777777] truncate">
+                  <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
                     {svc.group} · {svc.pricingMode === 'fixed' ? svc.priceLabel : 'By Quotation'} ·{' '}
-                    {svc.isPublished ? 'Published' : 'Draft'}
+                    <span className={svc.isPublished ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-[#0078D4] dark:text-[#50B0F0] font-semibold'}>
+                      {svc.isPublished ? 'Published' : 'Draft'}
+                    </span>
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
@@ -332,7 +338,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                         handleFirestoreError(err, OperationType.UPDATE, `services/${svc.id}`);
                       }
                     }}
-                    className="p-2 rounded-lg border border-black/10 dark:border-white/10"
+                    className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                     title={svc.isPublished ? 'Unpublish' : 'Publish'}
                   >
                     {svc.isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -340,7 +346,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                   <button
                     type="button"
                     onClick={() => openServiceEdit(svc)}
-                    className="p-2 rounded-lg border border-black/10 dark:border-white/10"
+                    className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                   </button>
@@ -352,12 +358,16 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
       ) : (
         <div className="space-y-4">
           {showPortForm && (
-            <div className="rounded-2xl border border-black/15 dark:border-white/15 bg-white dark:bg-[#181818] p-6 space-y-4">
+            <div className="fluent-card rounded-2xl p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h3 className="font-display font-bold text-lg">
+                <h3 className="font-display font-bold text-lg text-[#1A1A1A] dark:text-[#F5F5F5]">
                   {portEditId ? 'Edit Portfolio Project' : 'Add Genuine Portfolio Project'}
                 </h3>
-                <button type="button" onClick={() => setShowPortForm(false)}>
+                <button
+                  type="button"
+                  onClick={() => setShowPortForm(false)}
+                  className="p-2 rounded-lg text-[#64748B] dark:text-slate-400 hover:bg-slate-900/5 dark:hover:bg-white/10"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
@@ -367,21 +377,21 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                   placeholder="Project Title *"
                   value={portTitle}
                   onChange={(e) => setPortTitle(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Artist / Client Name *"
                   value={portClient}
                   onChange={(e) => setPortClient(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Release Year"
                   value={portYear}
                   onChange={(e) => setPortYear(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -390,14 +400,14 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                   placeholder="Category (e.g., Album Production)"
                   value={portCat}
                   onChange={(e) => setPortCat(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Production Credits *"
                   value={portCredits}
                   onChange={(e) => setPortCredits(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
               <textarea
@@ -405,7 +415,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                 placeholder="Project Description"
                 value={portDesc}
                 onChange={(e) => setPortDesc(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                className="w-full px-3 py-2 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
               />
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <input
@@ -413,28 +423,28 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                   placeholder="Artwork URL"
                   value={portArtwork}
                   onChange={(e) => setPortArtwork(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-xs font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-xs font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
                 <input
                   type="text"
                   placeholder="Approved Audio Preview URL (Optional)"
                   value={portAudio}
                   onChange={(e) => setPortAudio(e.target.value)}
-                  className="px-3 py-2 rounded-lg text-xs font-mono bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10"
+                  className="px-3 py-2 rounded-xl text-xs font-mono bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
               <div className="flex gap-3">
                 <button
                   type="button"
                   onClick={() => void savePortfolio(false)}
-                  className="px-4 py-2 rounded-lg border border-black/15 dark:border-white/15 text-xs font-semibold"
+                  className="px-4 py-2 rounded-xl border border-slate-900/15 dark:border-white/15 bg-white dark:bg-[#252525] text-xs font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                 >
                   Save Draft
                 </button>
                 <button
                   type="button"
                   onClick={() => void savePortfolio(true)}
-                  className="px-5 py-2 rounded-lg bg-[#FACC15] text-[#101010] text-xs font-bold"
+                  className="fluent-btn-primary px-5 py-2 rounded-xl text-xs font-semibold"
                 >
                   Publish Project
                 </button>
@@ -442,19 +452,21 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
             </div>
           )}
 
-          <div className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] divide-y divide-black/10 dark:divide-white/10">
+          <div className="fluent-card rounded-2xl divide-y divide-slate-900/10 dark:divide-white/10">
             {portfolio.length === 0 ? (
-              <p className="p-8 text-center text-sm text-[#777777]">
+              <p className="p-8 text-center text-sm text-[#64748B] dark:text-slate-400">
                 No portfolio projects added yet. Only genuine admin-submitted works will appear publicly.
               </p>
             ) : (
               portfolio.map((proj) => (
                 <div key={proj.id} className="p-4 flex items-center justify-between gap-4">
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm truncate">{proj.title}</p>
-                    <p className="text-xs text-[#777777] truncate">
+                    <p className="font-semibold text-sm text-[#1A1A1A] dark:text-[#F5F5F5] truncate">{proj.title}</p>
+                    <p className="text-xs text-[#64748B] dark:text-slate-400 truncate">
                       {proj.clientOrArtist} · {proj.category} ·{' '}
-                      {proj.isPublished ? 'Published' : 'Draft'}
+                      <span className={proj.isPublished ? 'text-emerald-600 dark:text-emerald-400 font-semibold' : 'text-[#0078D4] dark:text-[#50B0F0] font-semibold'}>
+                        {proj.isPublished ? 'Published' : 'Draft'}
+                      </span>
                     </p>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
@@ -471,7 +483,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                           handleFirestoreError(err, OperationType.UPDATE, `portfolio/${proj.id}`);
                         }
                       }}
-                      className="p-2 rounded-lg border border-black/10 dark:border-white/10"
+                      className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                       title={proj.isPublished ? 'Unpublish' : 'Publish'}
                     >
                       {proj.isPublished ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -490,7 +502,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                         setPortYear(proj.releaseYear || '2026');
                         setShowPortForm(true);
                       }}
-                      className="p-2 rounded-lg border border-black/10 dark:border-white/10"
+                      className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition"
                       title="Edit"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
@@ -505,7 +517,7 @@ export const AdminServicesPortfolioTab: React.FC<Props> = ({
                           handleFirestoreError(err, OperationType.DELETE, `portfolio/${proj.id}`);
                         }
                       }}
-                      className="p-2 rounded-lg border border-black/10 dark:border-white/10 text-red-500"
+                      className="p-2 rounded-lg border border-slate-900/10 dark:border-white/10 text-red-500 hover:bg-red-500/10"
                       title="Delete"
                     >
                       <Trash2 className="w-3.5 h-3.5" />

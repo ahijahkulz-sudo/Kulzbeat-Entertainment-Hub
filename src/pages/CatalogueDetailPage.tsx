@@ -31,12 +31,12 @@ export const CatalogueDetailPage: React.FC = () => {
     return (
       <div className="max-w-4xl mx-auto px-4 sm:px-8 py-16 text-center">
         <h1 className="font-display font-bold text-2xl mb-3">Track Not Found</h1>
-        <p className="text-sm text-[#4A4A48] dark:text-neutral-400 mb-6">
+        <p className="text-sm text-[#64748B] dark:text-slate-400 mb-6">
           This catalogue entry may be unpublished or unavailable.
         </p>
         <Link
           to="/catalogue"
-          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-[#FACC15] text-[#101010] text-sm font-semibold"
+          className="inline-flex items-center gap-2 px-5 py-3 rounded-xl fluent-btn-primary text-sm font-semibold"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to Catalogue
@@ -95,7 +95,7 @@ export const CatalogueDetailPage: React.FC = () => {
     <div className="max-w-6xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-10">
       <Link
         to="/catalogue"
-        className="inline-flex items-center gap-2 text-xs font-semibold text-[#777777] hover:text-[#101010] dark:hover:text-white transition-colors"
+        className="inline-flex items-center gap-2 text-xs font-semibold text-[#64748B] hover:text-[#0078D4] dark:text-slate-400 dark:hover:text-[#50B0F0] transition-colors"
       >
         <ArrowLeft className="w-4 h-4" />
         Back to Catalogue
@@ -104,7 +104,7 @@ export const CatalogueDetailPage: React.FC = () => {
       {/* Main Detail Header */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-5">
-          <div className="aspect-square rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 bg-[#181818]">
+          <div className="aspect-square rounded-2xl overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-lg bg-[#252525]">
             <ArtworkImage
               src={track.artworkUrl}
               alt={`${track.title} cover artwork`}
@@ -115,14 +115,14 @@ export const CatalogueDetailPage: React.FC = () => {
 
         <div className="lg:col-span-7 space-y-6">
           <div>
-            <div className="text-xs font-medium text-[#777777] dark:text-neutral-400 flex flex-wrap items-center gap-2 mb-2">
+            <div className="text-xs font-medium text-[#64748B] dark:text-slate-400 flex flex-wrap items-center gap-2 mb-2">
               <span>{track.category}</span>
               <span aria-hidden="true">·</span>
               <span>{track.genre}</span>
               {track.isSample && (
                 <>
                   <span aria-hidden="true">·</span>
-                  <span className="text-[#CA8A04] dark:text-[#FACC15]">Sample Preview</span>
+                  <span className="text-[#0078D4] dark:text-[#50B0F0] font-semibold">Sample Preview</span>
                 </>
               )}
             </div>
@@ -130,14 +130,14 @@ export const CatalogueDetailPage: React.FC = () => {
             <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mb-2">
               {track.title}
             </h1>
-            <p className="text-base text-[#4A4A48] dark:text-neutral-300">{track.credits}</p>
+            <p className="text-base text-[#475569] dark:text-slate-300">{track.credits}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <button
               type="button"
               onClick={() => playTrack(track, catalogue)}
-              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-sm hover:bg-[#EAB308] transition-colors min-h-[44px]"
+              className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl fluent-btn-primary font-semibold text-sm min-h-[44px]"
             >
               {isTrackPlaying ? (
                 <>
@@ -154,32 +154,32 @@ export const CatalogueDetailPage: React.FC = () => {
 
             <Link
               to={`/book?service=Music+Production&refTrack=${encodeURIComponent(track.title)}`}
-              className="px-5 py-3.5 rounded-xl border border-black/15 dark:border-white/15 hover:border-[#FACC15] text-sm font-semibold min-h-[44px] inline-flex items-center"
+              className="px-5 py-3.5 rounded-xl fluent-card hover:border-[#0078D4] dark:hover:border-[#50B0F0] text-sm font-semibold min-h-[44px] inline-flex items-center transition-colors"
             >
               Request Custom Production
             </Link>
           </div>
 
-          <p className="text-sm sm:text-base text-[#4A4A48] dark:text-neutral-300 leading-relaxed">
+          <p className="text-sm sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed">
             {track.description}
           </p>
 
           {/* Metadata Table */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-5 border-y border-black/10 dark:border-white/10">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 py-5 border-y border-slate-900/8 dark:border-white/10">
             <div>
-              <span className="block text-[11px] uppercase tracking-wider text-[#777777]">BPM</span>
+              <span className="block text-[11px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">BPM</span>
               <span className="font-mono font-semibold text-sm tabular-nums">{track.bpm}</span>
             </div>
             <div>
-              <span className="block text-[11px] uppercase tracking-wider text-[#777777]">Key</span>
+              <span className="block text-[11px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">Key</span>
               <span className="font-semibold text-sm">{track.musicalKey}</span>
             </div>
             <div>
-              <span className="block text-[11px] uppercase tracking-wider text-[#777777]">Mood</span>
+              <span className="block text-[11px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">Mood</span>
               <span className="font-semibold text-sm">{track.mood}</span>
             </div>
             <div>
-              <span className="block text-[11px] uppercase tracking-wider text-[#777777]">
+              <span className="block text-[11px] uppercase tracking-wider text-[#64748B] dark:text-slate-400">
                 Duration
               </span>
               <span className="font-mono font-semibold text-sm tabular-nums">{track.duration}</span>
@@ -189,19 +189,19 @@ export const CatalogueDetailPage: React.FC = () => {
           <div className="space-y-2 text-sm">
             {track.instrumentation && (
               <p>
-                <span className="text-[#777777]">Instrumentation: </span>
+                <span className="text-[#64748B] dark:text-slate-400">Instrumentation: </span>
                 <span>{track.instrumentation}</span>
               </p>
             )}
             {track.productionInfo && (
               <p>
-                <span className="text-[#777777]">Production Info: </span>
+                <span className="text-[#64748B] dark:text-slate-400">Production Info: </span>
                 <span>{track.productionInfo}</span>
               </p>
             )}
             <p>
-              <span className="text-[#777777]">Licensing Status: </span>
-              <span className="font-semibold text-[#CA8A04] dark:text-[#FACC15]">
+              <span className="text-[#64748B] dark:text-slate-400">Licensing Status: </span>
+              <span className="font-semibold text-[#0078D4] dark:text-[#50B0F0]">
                 {track.licensingStatus}
               </span>
             </p>
@@ -210,25 +210,25 @@ export const CatalogueDetailPage: React.FC = () => {
       </div>
 
       {/* Licensing Enquiry Section */}
-      <section className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6 sm:p-8">
+      <section className="rounded-2xl fluent-card p-6 sm:p-8">
         <div className="max-w-2xl">
           <h2 className="font-display font-bold text-2xl tracking-tight mb-2">
             Licensing Enquiry
           </h2>
-          <p className="text-sm text-[#4A4A48] dark:text-neutral-400 mb-6">
+          <p className="text-sm text-[#64748B] dark:text-slate-400 mb-6">
             Proposed licensing categories are reviewed by the Kulzbeat team before issuing agreements or master files. Automatic online checkout is disabled until legal terms and payment rails are configured.
           </p>
 
           {track.licensingStatus === 'Unavailable' || track.licensingOptions.length === 0 ? (
-            <p className="text-sm font-medium text-[#777777]">
+            <p className="text-sm font-medium text-[#64748B] dark:text-slate-400">
               Licensing enquiries are currently closed for this production.
             </p>
           ) : submitted ? (
-            <div className="rounded-xl border border-[#FACC15]/40 bg-[#FACC15]/10 p-5 flex items-start gap-3">
-              <CheckCircle2 className="w-5 h-5 text-[#CA8A04] dark:text-[#FACC15] shrink-0 mt-0.5" />
+            <div className="rounded-xl border border-[#0078D4]/30 dark:border-[#50B0F0]/35 bg-[#0078D4]/8 dark:bg-[#50B0F0]/12 p-5 flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#0078D4] dark:text-[#50B0F0] shrink-0 mt-0.5" />
               <div>
                 <p className="font-semibold text-sm mb-1">Licensing Enquiry Recorded</p>
-                <p className="text-xs text-[#4A4A48] dark:text-neutral-300">
+                <p className="text-xs text-[#475569] dark:text-slate-300">
                   Your enquiry for <strong>{track.title}</strong> ({licenceType}) has been saved for administrative review.
                 </p>
               </div>
@@ -248,7 +248,7 @@ export const CatalogueDetailPage: React.FC = () => {
                 <select
                   value={licenceType}
                   onChange={(e) => setLicenceType(e.target.value as LicenceCategory)}
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 >
                   {track.licensingOptions.map((opt) => (
                     <option key={opt} value={opt}>
@@ -268,7 +268,7 @@ export const CatalogueDetailPage: React.FC = () => {
                     value={inquirerName}
                     onChange={(e) => setInquirerName(e.target.value)}
                     placeholder="Your name"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -280,7 +280,7 @@ export const CatalogueDetailPage: React.FC = () => {
                     value={inquirerEmail}
                     onChange={(e) => setInquirerEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -295,7 +295,7 @@ export const CatalogueDetailPage: React.FC = () => {
                   value={companyOrProject}
                   onChange={(e) => setCompanyOrProject(e.target.value)}
                   placeholder="Optional"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
@@ -310,14 +310,14 @@ export const CatalogueDetailPage: React.FC = () => {
                   value={usageNotes}
                   onChange={(e) => setUsageNotes(e.target.value)}
                   placeholder="Describe where and how you plan to use this audio (e.g., streaming release, commercial campaign, film cue)..."
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-sm hover:bg-[#EAB308] disabled:opacity-60 transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl fluent-btn-primary font-semibold text-sm disabled:opacity-60 min-h-[44px]"
               >
                 <Send className="w-4 h-4" />
                 <span>{submitting ? 'Submitting...' : 'Submit Licensing Enquiry'}</span>

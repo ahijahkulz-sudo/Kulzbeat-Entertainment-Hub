@@ -19,12 +19,12 @@ export const ArtworkImage: React.FC<ArtworkImageProps> = ({
   if (!src || failed) {
     return (
       <div
-        className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#202020] via-[#181818] to-[#101010] text-white/75 p-4 text-center select-none"
+        className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#0F6CBD]/20 via-[#252525] to-[#1C1C1C] text-[#F5F5F5]/80 p-4 text-center select-none"
         aria-label={alt}
       >
-        <AudioLines className="w-8 h-8 text-[#FACC15] mb-2 opacity-90" />
+        <AudioLines className="w-8 h-8 text-[#50B0F0] mb-2 opacity-90" />
         {title && (
-          <span className="text-xs font-medium tracking-tight line-clamp-2 text-white/80">
+          <span className="text-xs font-medium tracking-tight line-clamp-2 text-[#F5F5F5]/85">
             {title}
           </span>
         )}

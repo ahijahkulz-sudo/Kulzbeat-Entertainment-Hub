@@ -107,28 +107,28 @@ export const SoundLabPage: React.FC = () => {
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-14">
       {/* Header Split */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch border-b border-black/10 dark:border-white/10 pb-10">
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch border-b border-slate-900/8 dark:border-white/10 pb-10">
         <div className="lg:col-span-6 flex flex-col justify-center">
-          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#CA8A04] dark:text-[#FACC15] mb-3">
+          <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-widest text-[#0078D4] dark:text-[#50B0F0] font-semibold mb-3">
             <AudioWaveform className="w-4 h-4" />
             <span>Kulzbeat Sound Lab</span>
           </div>
           <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mb-4">
             Engineering & Production Architecture
           </h1>
-          <p className="text-sm sm:text-base text-[#4A4A48] dark:text-neutral-300 leading-relaxed mb-6">
+          <p className="text-sm sm:text-base text-[#475569] dark:text-slate-300 leading-relaxed mb-6">
             Inside Kulzbeat Sound Lab, musical ideas undergo disciplined arrangement, transparent capture, and deliberate tonal shaping—ensuring every element translates with authority.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link
               to="/book?type=Mixing+and+Mastering"
-              className="px-5 py-3 rounded-xl bg-[#FACC15] text-[#101010] font-semibold text-sm hover:bg-[#EAB308] transition-colors whitespace-nowrap"
+              className="px-5 py-3 rounded-xl fluent-btn-primary font-semibold text-sm whitespace-nowrap"
             >
               Book Engineering Session
             </Link>
             <Link
               to="/services"
-              className="px-5 py-3 rounded-xl border border-black/15 dark:border-white/15 font-semibold text-sm hover:border-[#FACC15] transition-colors whitespace-nowrap"
+              className="px-5 py-3 rounded-xl fluent-card hover:border-[#0078D4] dark:hover:border-[#50B0F0] font-semibold text-sm transition-colors whitespace-nowrap"
             >
               View All Services
             </Link>
@@ -136,7 +136,7 @@ export const SoundLabPage: React.FC = () => {
         </div>
 
         <div className="lg:col-span-6">
-          <div className="rounded-2xl overflow-hidden border border-black/10 dark:border-white/10 aspect-video lg:h-full bg-[#181818]">
+          <div className="rounded-2xl overflow-hidden border border-slate-900/10 dark:border-white/10 shadow-md aspect-video lg:h-full bg-[#252525]">
             <ArtworkImage
               src={homepage.soundLabImageUrl}
               alt="Kulzbeat Sound Lab analog hardware and mastering chain"
@@ -155,28 +155,28 @@ export const SoundLabPage: React.FC = () => {
           {SOUND_LAB_PILLARS.map((item, idx) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#202020] p-6 flex flex-col justify-between"
+              className="rounded-2xl fluent-card p-6 flex flex-col justify-between"
             >
               <div>
-                <span className="font-mono text-xs text-[#777777] tabular-nums block mb-2">
+                <span className="font-mono text-xs text-[#64748B] dark:text-slate-400 tabular-nums block mb-2">
                   {String(idx + 1).padStart(2, '0')}
                 </span>
                 <h3 className="font-display font-bold text-lg mb-2">{item.title}</h3>
-                <p className="text-sm text-[#4A4A48] dark:text-neutral-400 leading-relaxed">
+                <p className="text-sm text-[#475569] dark:text-slate-400 leading-relaxed">
                   {item.description}
                 </p>
               </div>
-              <div className="mt-5 pt-4 border-t border-black/5 dark:border-white/5 flex items-center justify-between">
+              <div className="mt-5 pt-4 border-t border-slate-900/6 dark:border-white/8 flex items-center justify-between">
                 <Link
                   to={`/services/${item.slug}`}
-                  className="text-xs font-semibold hover:text-[#CA8A04] dark:hover:text-[#FACC15] inline-flex items-center gap-1"
+                  className="text-xs font-semibold hover:text-[#0078D4] dark:hover:text-[#50B0F0] inline-flex items-center gap-1"
                 >
                   <span>Service Details</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
                 <Link
                   to={`/book?type=${encodeURIComponent(item.title)}`}
-                  className="text-xs font-semibold text-[#CA8A04] dark:text-[#FACC15] hover:underline"
+                  className="text-xs font-semibold text-[#0078D4] dark:text-[#50B0F0] hover:underline"
                 >
                   Book
                 </Link>
@@ -186,31 +186,31 @@ export const SoundLabPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Optional A/B Audio Comparison (Only rendered when paired files exist) */}
+      {/* Optional A/B Audio Comparison */}
       {activeDemo && (
-        <section className="rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6 sm:p-8">
+        <section className="rounded-3xl fluent-card p-6 sm:p-8">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-6">
             <div>
-              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#CA8A04] dark:text-[#FACC15] mb-1.5">
+              <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#0078D4] dark:text-[#50B0F0] font-semibold mb-1.5">
                 <Sliders className="w-3.5 h-3.5" />
                 <span>A / B Signal Comparison {activeDemo.isSample ? '· Sample Demo' : ''}</span>
               </div>
               <h2 className="font-display font-bold text-2xl tracking-tight">
                 {activeDemo.title}
               </h2>
-              <p className="text-sm text-[#4A4A48] dark:text-neutral-400 mt-1 max-w-2xl">
+              <p className="text-sm text-[#64748B] dark:text-slate-400 mt-1 max-w-2xl">
                 {activeDemo.description}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 p-1 rounded-xl bg-[#ECECE8] dark:bg-[#101010] border border-black/10 dark:border-white/10 self-start">
+            <div className="flex items-center gap-2 p-1 rounded-xl bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 self-start">
               <button
                 type="button"
                 onClick={() => switchABMode('raw')}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
                   mode === 'raw'
-                    ? 'bg-white dark:bg-[#202020] text-[#101010] dark:text-white shadow-sm'
-                    : 'text-[#777777] hover:text-[#101010] dark:hover:text-white'
+                    ? 'bg-white dark:bg-[#2D2D2D] text-[#1A1A1A] dark:text-[#F5F5F5] shadow-sm'
+                    : 'text-[#64748B] hover:text-[#1A1A1A] dark:text-slate-400 dark:hover:text-[#F5F5F5]'
                 }`}
               >
                 A: Unprocessed
@@ -220,8 +220,8 @@ export const SoundLabPage: React.FC = () => {
                 onClick={() => switchABMode('processed')}
                 className={`px-4 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap min-h-[40px] ${
                   mode === 'processed'
-                    ? 'bg-[#FACC15] text-[#101010] shadow-sm'
-                    : 'text-[#777777] hover:text-[#101010] dark:hover:text-white'
+                    ? 'bg-[#0078D4] text-white shadow-sm'
+                    : 'text-[#64748B] hover:text-[#1A1A1A] dark:text-slate-400 dark:hover:text-[#F5F5F5]'
                 }`}
               >
                 B: Processed
@@ -229,7 +229,6 @@ export const SoundLabPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Synchronized Hidden Audio Elements */}
           <audio
             ref={audioARef}
             src={activeDemo.rawAudioUrl}
@@ -250,12 +249,12 @@ export const SoundLabPage: React.FC = () => {
             onEnded={() => setIsPlaying(false)}
           />
 
-          <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10">
+          <div className="flex items-center gap-4 p-4 rounded-2xl bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10">
             <button
               type="button"
               onClick={toggleABPlayback}
               aria-label={isPlaying ? 'Pause A/B comparison' : 'Play A/B comparison'}
-              className="w-12 h-12 rounded-full bg-[#FACC15] text-[#101010] flex items-center justify-center hover:bg-[#EAB308] shrink-0"
+              className="w-12 h-12 rounded-full fluent-btn-primary flex items-center justify-center shrink-0"
             >
               {isPlaying ? (
                 <Pause className="w-5 h-5 fill-current" />
@@ -269,13 +268,13 @@ export const SoundLabPage: React.FC = () => {
                 <span className="font-semibold">
                   Active Signal: {mode === 'raw' ? 'A — Unprocessed Input' : 'B — Processed Chain'}
                 </span>
-                <span className="font-mono tabular-nums text-[#777777]">
+                <span className="font-mono tabular-nums text-[#64748B] dark:text-slate-400">
                   {formatDuration(currentTime)} / {formatDuration(duration || 10)}
                 </span>
               </div>
-              <div className="h-2 rounded-full bg-black/10 dark:bg-white/10 overflow-hidden">
+              <div className="h-2 rounded-full bg-slate-900/10 dark:bg-white/10 overflow-hidden">
                 <div
-                  className="h-full bg-[#FACC15] transition-all duration-100"
+                  className="h-full bg-gradient-to-r from-[#0078D4] to-[#50B0F0] transition-all duration-100"
                   style={{
                     width: `${duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0}%`,
                   }}

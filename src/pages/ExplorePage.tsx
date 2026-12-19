@@ -13,14 +13,14 @@ export const ExplorePage: React.FC = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 sm:py-12 space-y-12">
-      <header className="border-b border-black/10 dark:border-white/10 pb-8">
-        <p className="text-xs font-mono uppercase tracking-widest text-[#CA8A04] dark:text-[#FACC15] mb-2">
+      <header className="border-b border-slate-900/8 dark:border-white/10 pb-8">
+        <p className="text-xs font-mono uppercase tracking-widest text-[#0078D4] dark:text-[#50B0F0] font-semibold mb-2">
           Discovery Hub
         </p>
         <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mb-3">
           Explore Kulzbeat Sounds
         </h1>
-        <p className="text-sm sm:text-base text-[#4A4A48] dark:text-neutral-400 max-w-2xl">
+        <p className="text-sm sm:text-base text-[#64748B] dark:text-slate-400 max-w-2xl">
           Browse by sonic mood, genre territory, or category. Tap any production to preview immediately in the persistent studio player.
         </p>
       </header>
@@ -35,7 +35,7 @@ export const ExplorePage: React.FC = () => {
             <Link
               key={mood}
               to={`/catalogue?mood=${encodeURIComponent(mood)}`}
-              className="px-4 py-2.5 rounded-xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#202020] hover:border-[#FACC15] hover:bg-[#FACC15] hover:text-[#101010] text-sm font-medium transition-colors min-h-[44px] inline-flex items-center"
+              className="px-4 py-2.5 rounded-xl fluent-card hover:bg-[#0078D4] hover:text-white hover:border-[#0078D4] text-sm font-medium transition-colors min-h-[44px] inline-flex items-center"
             >
               {mood}
             </Link>
@@ -51,7 +51,7 @@ export const ExplorePage: React.FC = () => {
           </h2>
           <Link
             to="/catalogue"
-            className="text-xs font-semibold text-[#CA8A04] dark:text-[#FACC15] hover:underline"
+            className="text-xs font-semibold text-[#0078D4] dark:text-[#50B0F0] hover:underline"
           >
             Open Full Filter View
           </Link>
@@ -68,17 +68,17 @@ export const ExplorePage: React.FC = () => {
               <Link
                 key={cat.id}
                 to={href}
-                className="group rounded-2xl p-5 border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] hover:border-[#FACC15] transition-colors flex flex-col justify-between"
+                className="group rounded-2xl p-5 fluent-card fluent-card-hover flex flex-col justify-between"
               >
                 <div>
-                  <h3 className="font-display font-bold text-base mb-1.5 group-hover:text-[#CA8A04] dark:group-hover:text-[#FACC15] transition-colors">
+                  <h3 className="font-display font-bold text-base mb-1.5 group-hover:text-[#0078D4] dark:group-hover:text-[#50B0F0] transition-colors">
                     {cat.name}
                   </h3>
-                  <p className="text-xs text-[#4A4A48] dark:text-neutral-400 leading-relaxed">
+                  <p className="text-xs text-[#64748B] dark:text-slate-400 leading-relaxed">
                     {cat.description}
                   </p>
                 </div>
-                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#101010] dark:text-white">
+                <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-[#0078D4] dark:text-[#50B0F0]">
                   Filter Sounds <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </Link>
@@ -94,7 +94,7 @@ export const ExplorePage: React.FC = () => {
             <h2 className="font-display font-bold text-xl tracking-tight">
               {usingSampleCatalogue ? 'Sample Audio Previews' : 'Curated Catalogue Highlights'}
             </h2>
-            <p className="text-xs text-[#777777] mt-0.5">
+            <p className="text-xs text-[#64748B] dark:text-slate-400 mt-0.5">
               {usingSampleCatalogue
                 ? 'Clearly labelled sample audio previews—replaceable in the Admin Dashboard.'
                 : 'Ready to audition and enquire for licensing.'}
@@ -104,7 +104,7 @@ export const ExplorePage: React.FC = () => {
             <button
               type="button"
               onClick={() => playTrack(catalogue[0], catalogue)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FACC15] text-[#101010] font-semibold text-xs hover:bg-[#EAB308] transition-colors whitespace-nowrap shrink-0 min-h-[44px]"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl fluent-btn-primary font-semibold text-xs whitespace-nowrap shrink-0 min-h-[44px]"
             >
               <Play className="w-4 h-4 fill-current" />
               <span>Play All</span>

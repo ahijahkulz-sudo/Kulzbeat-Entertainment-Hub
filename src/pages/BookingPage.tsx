@@ -271,13 +271,13 @@ export const BookingPage: React.FC = () => {
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-8 py-8 sm:py-12">
       <header className="mb-8">
-        <p className="text-xs font-mono uppercase tracking-widest text-[#CA8A04] dark:text-[#FACC15] mb-2">
+        <p className="text-xs font-mono uppercase tracking-widest text-[#0078D4] dark:text-[#50B0F0] mb-2">
           Book Kulzbeat
         </p>
-        <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight mb-2">
+        <h1 className="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-[#1A1A1A] dark:text-[#F5F5F5] mb-2">
           Start Your Project Application
         </h1>
-        <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+        <p className="text-sm text-[#475569] dark:text-slate-400">
           Complete the guided brief below. Requests are reviewed by our studio team before confirming session dates.
         </p>
       </header>
@@ -298,10 +298,10 @@ export const BookingPage: React.FC = () => {
                 key={item.num}
                 className={`rounded-xl px-3 py-2.5 border text-xs font-medium transition-colors ${
                   active
-                    ? 'border-[#FACC15] bg-[#FACC15]/15 text-[#101010] dark:text-white font-semibold'
+                    ? 'border-[#0078D4] dark:border-[#50B0F0] bg-[#0078D4]/12 dark:bg-[#50B0F0]/15 text-[#0078D4] dark:text-[#50B0F0] font-semibold'
                     : completed
-                      ? 'border-[#FACC15]/50 bg-white dark:bg-[#181818] text-[#CA8A04] dark:text-[#FACC15]'
-                      : 'border-black/10 dark:border-white/10 bg-white/60 dark:bg-[#181818]/60 text-[#777777]'
+                      ? 'border-[#0078D4]/35 dark:border-[#50B0F0]/35 fluent-card text-[#0F6CBD] dark:text-[#50B0F0]'
+                      : 'border-slate-900/10 dark:border-white/10 bg-white/70 dark:bg-[#252525]/70 text-[#64748B] dark:text-slate-400'
                 }`}
               >
                 <span className="font-mono mr-1.5">{item.num}.</span>
@@ -324,51 +324,55 @@ export const BookingPage: React.FC = () => {
 
       {/* Step 5: Confirmation Screen */}
       {step === 5 && confirmedBooking ? (
-        <div className="rounded-3xl border border-[#FACC15]/50 bg-white dark:bg-[#181818] p-6 sm:p-10 space-y-6">
+        <div className="fluent-card rounded-3xl border-[#0078D4]/40 dark:border-[#50B0F0]/40 p-6 sm:p-10 space-y-6">
           <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-[#FACC15] text-[#101010] flex items-center justify-center shrink-0">
+            <div className="w-12 h-12 rounded-2xl fluent-btn-primary text-white flex items-center justify-center shrink-0">
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-xs font-mono uppercase tracking-wider text-[#CA8A04] dark:text-[#FACC15]">
+              <p className="text-xs font-mono uppercase tracking-wider text-[#0078D4] dark:text-[#50B0F0]">
                 Booking Request Saved
               </p>
-              <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight">
+              <h2 className="font-display font-extrabold text-2xl sm:text-3xl tracking-tight text-[#1A1A1A] dark:text-[#F5F5F5]">
                 Project Reference: {confirmedBooking.referenceCode}
               </h2>
-              <p className="text-sm text-[#4A4A48] dark:text-neutral-400 mt-1">
+              <p className="text-sm text-[#475569] dark:text-slate-400 mt-1">
                 Submitted on {confirmedBooking.submittedAt}. Availability will be confirmed after administrator review.
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+          <div className="rounded-2xl bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div>
-              <span className="block text-xs text-[#777777]">Project Title</span>
-              <span className="font-semibold">{confirmedBooking.projectTitle}</span>
+              <span className="block text-xs text-[#64748B] dark:text-slate-400">Project Title</span>
+              <span className="font-semibold text-[#1A1A1A] dark:text-[#F5F5F5]">
+                {confirmedBooking.projectTitle}
+              </span>
             </div>
             <div>
-              <span className="block text-xs text-[#777777]">Selected Services</span>
-              <span className="font-semibold">{confirmedBooking.projectTypes.join(', ')}</span>
+              <span className="block text-xs text-[#64748B] dark:text-slate-400">Selected Services</span>
+              <span className="font-semibold text-[#1A1A1A] dark:text-[#F5F5F5]">
+                {confirmedBooking.projectTypes.join(', ')}
+              </span>
             </div>
             <div>
-              <span className="block text-xs text-[#777777]">Requested Date & Time</span>
-              <span className="font-semibold">
+              <span className="block text-xs text-[#64748B] dark:text-slate-400">Requested Date & Time</span>
+              <span className="font-semibold text-[#1A1A1A] dark:text-[#F5F5F5]">
                 {confirmedBooking.preferredDate} · {confirmedBooking.preferredTime}
               </span>
             </div>
             <div>
-              <span className="block text-xs text-[#777777]">Client</span>
-              <span className="font-semibold">
+              <span className="block text-xs text-[#64748B] dark:text-slate-400">Client</span>
+              <span className="font-semibold text-[#1A1A1A] dark:text-[#F5F5F5]">
                 {confirmedBooking.clientName} ({confirmedBooking.clientEmail})
               </span>
             </div>
           </div>
 
-          <div className="rounded-xl border border-black/10 dark:border-white/10 p-4 flex items-start gap-3 text-xs text-[#4A4A48] dark:text-neutral-400">
-            <Mail className="w-4 h-4 text-[#CA8A04] dark:text-[#FACC15] shrink-0 mt-0.5" />
+          <div className="rounded-xl border border-slate-900/10 dark:border-white/10 bg-[#F3F6FA]/70 dark:bg-[#1C1C1C]/70 p-4 flex items-start gap-3 text-xs text-[#475569] dark:text-slate-400">
+            <Mail className="w-4 h-4 text-[#0078D4] dark:text-[#50B0F0] shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-[#101010] dark:text-white mb-0.5">
+              <p className="font-semibold text-[#1A1A1A] dark:text-[#F5F5F5] mb-0.5">
                 Confirmation Email Payload Prepared
               </p>
               <p>
@@ -381,13 +385,13 @@ export const BookingPage: React.FC = () => {
           <div className="flex flex-wrap gap-3 pt-2">
             <Link
               to="/"
-              className="px-5 py-3 rounded-xl bg-[#FACC15] text-[#101010] font-semibold text-sm"
+              className="px-5 py-3 rounded-xl fluent-btn-primary text-white font-semibold text-sm"
             >
               Return Home
             </Link>
             <Link
               to="/catalogue"
-              className="px-5 py-3 rounded-xl border border-black/15 dark:border-white/15 font-semibold text-sm"
+              className="px-5 py-3 rounded-xl border border-slate-900/15 dark:border-white/15 hover:border-[#0078D4] dark:hover:border-[#50B0F0] font-semibold text-sm transition-colors"
             >
               Explore Sounds
             </Link>
@@ -396,16 +400,16 @@ export const BookingPage: React.FC = () => {
       ) : (
         <form
           onSubmit={handleSubmit}
-          className="rounded-3xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#181818] p-6 sm:p-8 space-y-6"
+          className="fluent-card rounded-3xl p-6 sm:p-8 space-y-6"
         >
           {/* Step 1: Select Project Type */}
           {step === 1 && (
             <div className="space-y-4">
               <div>
-                <h2 className="font-display font-bold text-xl mb-1">
+                <h2 className="font-display font-bold text-xl text-[#1A1A1A] dark:text-[#F5F5F5] mb-1">
                   1. Select Project Type
                 </h2>
-                <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+                <p className="text-sm text-[#475569] dark:text-slate-400">
                   Select one or more services required for your project.
                 </p>
               </div>
@@ -420,16 +424,16 @@ export const BookingPage: React.FC = () => {
                       onClick={() => toggleProjectType(type)}
                       className={`flex items-center justify-between px-4 py-3.5 rounded-xl border text-left text-sm font-medium transition-colors min-h-[48px] ${
                         selected
-                          ? 'border-[#FACC15] bg-[#FACC15]/15 text-[#101010] dark:text-white font-semibold'
-                          : 'border-black/10 dark:border-white/10 bg-[#F5F5F2] dark:bg-[#202020] hover:border-black/25 dark:hover:border-white/25'
+                          ? 'border-[#0078D4] dark:border-[#50B0F0] bg-[#0078D4]/10 dark:bg-[#50B0F0]/15 text-[#1A1A1A] dark:text-[#F5F5F5] font-semibold'
+                          : 'border-slate-900/10 dark:border-white/10 bg-[#F3F6FA] dark:bg-[#1C1C1C] hover:border-[#0078D4]/50 dark:hover:border-[#50B0F0]/50'
                       }`}
                     >
                       <span>{type}</span>
                       <span
                         className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                           selected
-                            ? 'bg-[#FACC15] border-[#FACC15] text-[#101010]'
-                            : 'border-black/20 dark:border-white/20'
+                            ? 'bg-[#0078D4] border-[#0078D4] dark:bg-[#50B0F0] dark:border-[#50B0F0] text-white dark:text-[#1A1A1A]'
+                            : 'border-slate-900/20 dark:border-white/20'
                         }`}
                       >
                         {selected && <Check className="w-3.5 h-3.5 stroke-[3]" />}
@@ -445,8 +449,10 @@ export const BookingPage: React.FC = () => {
           {step === 2 && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-display font-bold text-xl mb-1">2. Project Details</h2>
-                <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+                <h2 className="font-display font-bold text-xl text-[#1A1A1A] dark:text-[#F5F5F5] mb-1">
+                  2. Project Details
+                </h2>
+                <p className="text-sm text-[#475569] dark:text-slate-400">
                   Share your sonic vision, technical scope, and reference direction.
                 </p>
               </div>
@@ -461,7 +467,7 @@ export const BookingPage: React.FC = () => {
                     value={projectTitle}
                     onChange={(e) => setProjectTitle(e.target.value)}
                     placeholder="e.g., Debut Afrobeat Single / Brand Jingle"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -469,7 +475,7 @@ export const BookingPage: React.FC = () => {
                   <select
                     value={projectCategory}
                     onChange={(e) => setProjectCategory(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   >
                     <option value="Single / Track">Single / Track</option>
                     <option value="EP / Full Album">EP / Full Album</option>
@@ -492,7 +498,7 @@ export const BookingPage: React.FC = () => {
                   value={projectDescription}
                   onChange={(e) => setProjectDescription(e.target.value)}
                   placeholder="Describe your concept, musical direction, target outcome, and stage of completion..."
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
@@ -505,7 +511,7 @@ export const BookingPage: React.FC = () => {
                     value={genre}
                     onChange={(e) => setGenre(e.target.value)}
                     placeholder="e.g., Afrobeat, Gospel, Cinematic"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -518,7 +524,7 @@ export const BookingPage: React.FC = () => {
                     value={deliverablesCount}
                     onChange={(e) => setDeliverablesCount(e.target.value)}
                     placeholder="e.g., 1 song, 8-track EP, 30s jingle"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -531,7 +537,7 @@ export const BookingPage: React.FC = () => {
                     value={estimatedBudget}
                     onChange={(e) => setEstimatedBudget(e.target.value)}
                     placeholder="Optional"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -546,7 +552,7 @@ export const BookingPage: React.FC = () => {
                   value={projectRequirements}
                   onChange={(e) => setProjectRequirements(e.target.value)}
                   placeholder="e.g., Live bass tracking, 2 vocalists, stem delivery"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
@@ -560,7 +566,7 @@ export const BookingPage: React.FC = () => {
                   value={referenceLinks}
                   onChange={(e) => setReferenceLinks(e.target.value)}
                   placeholder="Paste private cloud links or reference URLs"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
 
@@ -568,9 +574,9 @@ export const BookingPage: React.FC = () => {
                 <label className="block text-xs font-semibold mb-1.5">
                   Attach Reference File (Max 10 MB — Audio / PDF / ZIP)
                 </label>
-                <label className="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-black/20 dark:border-white/20 bg-[#F5F5F2] dark:bg-[#202020] cursor-pointer hover:border-[#FACC15] transition-colors">
-                  <FileAudio className="w-5 h-5 text-[#CA8A04] dark:text-[#FACC15] shrink-0" />
-                  <span className="text-xs text-[#4A4A48] dark:text-neutral-300 truncate">
+                <label className="flex items-center gap-3 px-4 py-3 rounded-xl border border-dashed border-slate-900/20 dark:border-white/20 bg-[#F3F6FA] dark:bg-[#1C1C1C] cursor-pointer hover:border-[#0078D4] dark:hover:border-[#50B0F0] transition-colors">
+                  <FileAudio className="w-5 h-5 text-[#0078D4] dark:text-[#50B0F0] shrink-0" />
+                  <span className="text-xs text-[#475569] dark:text-slate-300 truncate">
                     {referenceFileName || 'Choose validated audio demo or brief document...'}
                   </span>
                   <input
@@ -581,7 +587,7 @@ export const BookingPage: React.FC = () => {
                   />
                 </label>
                 {fileValidationNote && (
-                  <p className="mt-1.5 text-xs text-[#777777] dark:text-neutral-400">
+                  <p className="mt-1.5 text-xs text-[#64748B] dark:text-slate-400">
                     {fileValidationNote}
                   </p>
                 )}
@@ -597,7 +603,7 @@ export const BookingPage: React.FC = () => {
                   value={additionalInfo}
                   onChange={(e) => setAdditionalInfo(e.target.value)}
                   placeholder="Anything else our producers or engineers should know"
-                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                 />
               </div>
             </div>
@@ -607,8 +613,10 @@ export const BookingPage: React.FC = () => {
           {step === 3 && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-display font-bold text-xl mb-1">3. Preferred Schedule</h2>
-                <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+                <h2 className="font-display font-bold text-xl text-[#1A1A1A] dark:text-[#F5F5F5] mb-1">
+                  3. Preferred Schedule
+                </h2>
+                <p className="text-sm text-[#475569] dark:text-slate-400">
                   Select your ideal dates. Studio availability is verified and confirmed manually by an administrator.
                 </p>
               </div>
@@ -621,7 +629,7 @@ export const BookingPage: React.FC = () => {
                     required
                     value={preferredDate}
                     onChange={(e) => setPreferredDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -632,7 +640,7 @@ export const BookingPage: React.FC = () => {
                     type="date"
                     value={alternativeDate}
                     onChange={(e) => setAlternativeDate(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -645,7 +653,7 @@ export const BookingPage: React.FC = () => {
                   <select
                     value={preferredTime}
                     onChange={(e) => setPreferredTime(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   >
                     <option value="Morning (09:00 – 12:00)">Morning (09:00 – 12:00)</option>
                     <option value="Afternoon (12:00 – 17:00)">Afternoon (12:00 – 17:00)</option>
@@ -659,7 +667,7 @@ export const BookingPage: React.FC = () => {
                   <select
                     value={urgency}
                     onChange={(e) => setUrgency(e.target.value as BookingUrgency)}
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   >
                     {URGENCY_OPTIONS.map((u) => (
                       <option key={u} value={u}>
@@ -670,8 +678,8 @@ export const BookingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 p-4 flex items-start gap-3 text-xs text-[#4A4A48] dark:text-neutral-400">
-                <Calendar className="w-4 h-4 text-[#CA8A04] dark:text-[#FACC15] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 p-4 flex items-start gap-3 text-xs text-[#475569] dark:text-slate-400">
+                <Calendar className="w-4 h-4 text-[#0078D4] dark:text-[#50B0F0] shrink-0 mt-0.5" />
                 <span>
                   Submitting this application places your project in our review queue. Dates remain provisional until approved by a Kulzbeat administrator.
                 </span>
@@ -683,8 +691,10 @@ export const BookingPage: React.FC = () => {
           {step === 4 && (
             <div className="space-y-5">
               <div>
-                <h2 className="font-display font-bold text-xl mb-1">4. Client Information</h2>
-                <p className="text-sm text-[#4A4A48] dark:text-neutral-400">
+                <h2 className="font-display font-bold text-xl text-[#1A1A1A] dark:text-[#F5F5F5] mb-1">
+                  4. Client Information
+                </h2>
+                <p className="text-sm text-[#475569] dark:text-slate-400">
                   Your contact details remain private and are accessible only to authorized Kulzbeat administrators.
                 </p>
               </div>
@@ -712,7 +722,7 @@ export const BookingPage: React.FC = () => {
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
                     placeholder="Your full name"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -724,7 +734,7 @@ export const BookingPage: React.FC = () => {
                     value={clientEmail}
                     onChange={(e) => setClientEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -739,7 +749,7 @@ export const BookingPage: React.FC = () => {
                     value={clientPhone}
                     onChange={(e) => setClientPhone(e.target.value)}
                     placeholder="+..."
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -752,7 +762,7 @@ export const BookingPage: React.FC = () => {
                     value={companyOrArtistName}
                     onChange={(e) => setCompanyOrArtistName(e.target.value)}
                     placeholder="Optional"
-                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 focus:border-[#FACC15] focus:outline-none"
+                    className="w-full px-3.5 py-2.5 rounded-xl text-sm bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 text-[#1A1A1A] dark:text-[#F5F5F5] focus:border-[#0078D4] dark:focus:border-[#50B0F0] focus:outline-none"
                   />
                 </div>
               </div>
@@ -769,8 +779,8 @@ export const BookingPage: React.FC = () => {
                       onClick={() => setPreferredContactMethod(method)}
                       className={`px-4 py-2.5 rounded-xl text-xs font-semibold border transition-colors min-h-[44px] ${
                         preferredContactMethod === method
-                          ? 'border-[#FACC15] bg-[#FACC15] text-[#101010]'
-                          : 'border-black/10 dark:border-white/10 bg-[#F5F5F2] dark:bg-[#202020]'
+                          ? 'fluent-btn-primary border-[#0078D4] text-white'
+                          : 'border-slate-900/10 dark:border-white/10 bg-[#F3F6FA] dark:bg-[#1C1C1C] text-[#1A1A1A] dark:text-[#F5F5F5] hover:border-[#0078D4] dark:hover:border-[#50B0F0]'
                       }`}
                     >
                       {method}
@@ -779,8 +789,8 @@ export const BookingPage: React.FC = () => {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#F5F5F2] dark:bg-[#202020] border border-black/10 dark:border-white/10 p-4 flex items-start gap-3 text-xs text-[#4A4A48] dark:text-neutral-400">
-                <Shield className="w-4 h-4 text-[#CA8A04] dark:text-[#FACC15] shrink-0 mt-0.5" />
+              <div className="rounded-xl bg-[#F3F6FA] dark:bg-[#1C1C1C] border border-slate-900/10 dark:border-white/10 p-4 flex items-start gap-3 text-xs text-[#475569] dark:text-slate-400">
+                <Shield className="w-4 h-4 text-[#0078D4] dark:text-[#50B0F0] shrink-0 mt-0.5" />
                 <span>
                   Your project details are protected by strict Firestore security rules and cannot be viewed by other visitors or clients.
                 </span>
@@ -789,7 +799,7 @@ export const BookingPage: React.FC = () => {
           )}
 
           {/* Footer Step Navigation */}
-          <div className="pt-4 border-t border-black/10 dark:border-white/10 flex items-center justify-between gap-3">
+          <div className="pt-4 border-t border-slate-900/10 dark:border-white/10 flex items-center justify-between gap-3">
             {step > 1 ? (
               <button
                 type="button"
@@ -797,7 +807,7 @@ export const BookingPage: React.FC = () => {
                   setErrorMsg(null);
                   setStep((prev) => (prev - 1) as 1 | 2 | 3 | 4);
                 }}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-black/15 dark:border-white/15 text-sm font-semibold min-h-[44px]"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-slate-900/15 dark:border-white/15 hover:border-[#0078D4] dark:hover:border-[#50B0F0] text-sm font-semibold min-h-[44px] transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
                 <span>Back</span>
@@ -810,7 +820,7 @@ export const BookingPage: React.FC = () => {
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-sm hover:bg-[#EAB308] transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl fluent-btn-primary text-white font-semibold text-sm min-h-[44px]"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -819,7 +829,7 @@ export const BookingPage: React.FC = () => {
               <button
                 type="submit"
                 disabled={submitting}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#FACC15] text-[#101010] font-bold text-sm hover:bg-[#EAB308] disabled:opacity-60 transition-colors min-h-[44px]"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl fluent-btn-primary text-white font-semibold text-sm disabled:opacity-60 min-h-[44px]"
               >
                 <span>{submitting ? 'Submitting Request...' : 'Submit Project Request'}</span>
                 <Check className="w-4 h-4" />

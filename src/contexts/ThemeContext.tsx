@@ -41,7 +41,7 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) {
-      themeMeta.setAttribute('content', theme === 'dark' ? '#101010' : '#F5F5F2');
+      themeMeta.setAttribute('content', theme === 'dark' ? '#1C1C1C' : '#F3F6FA');
     }
 
     try {
